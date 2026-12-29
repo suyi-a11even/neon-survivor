@@ -1,4 +1,4 @@
-const CACHE = 'mouse-survivor-v6';
+const CACHE = 'mouse-survivor-v7';
 const ASSETS = [
   './',
   './index.html',

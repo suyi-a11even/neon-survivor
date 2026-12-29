@@ -90,7 +90,7 @@ function startNewRun(stage = selectedStage) {
   ui.syncMenuStage(stage);
   ui.clearBossBanner();
   ui.showPlaying();
-  showBanner(stage === 2 ? '💩 大便超人出击！守卫卫生间！' : '🏮 锦衣鼠鼠出击！撑过 5 分钟！', '#ffd43b', 1.6);
+  showBanner(stage === 2 ? '💩 大便超人出击！守卫卫生间！' : '😎 墨镜金鼠出击！撑过 5 分钟！', '#ffd43b', 1.6);
 }
 
 function goMenu() {
