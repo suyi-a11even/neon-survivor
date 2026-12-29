@@ -3,9 +3,10 @@ export class Sound {
   constructor() {
     this.ctx = null;
     this.enabled = true;
-    this.lastShoot = 0;
-    this.lastHit = 0;
-    this.lastGem = 0;
+    this.lastShoot = -Infinity;
+    this.lastHit = -Infinity;
+    this.lastKill = -Infinity;
+    this.lastGem = -Infinity;
   }
 
   unlock() {
@@ -13,7 +14,7 @@ export class Sound {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!this.ctx) this.ctx = new AC();
-      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
     } catch { /* 静默 */ }
   }
 
@@ -55,7 +56,12 @@ export class Sound {
         this._tone('square', 220, 110, 0.04, 0.03);
         break;
       case 'kill':
+        if (now - this.lastKill < 55) return;
+        this.lastKill = now;
         this._tone('sawtooth', 320, 65, 0.11, 0.065);
+        break;
+      case 'killBig':
+        this._tone('sawtooth', 260, 45, 0.28, 0.11);
         break;
       case 'gem':
         if (now - this.lastGem < 45) return;

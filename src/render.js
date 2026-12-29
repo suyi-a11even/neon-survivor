@@ -237,9 +237,9 @@ export function render(ctx, g, particles, joy, view) {
   ctx.fillStyle = '#ff80e5';
   ctx.fillText(`✦ ${g.kills}`, cssW - 64, yText);
 
-  // Boss 血条
+  // Boss 血条（左右预留 ≥60px 避开右上角暂停按钮）
   if (activeBoss) {
-    const barW = Math.min(280, cssW - 60);
+    const barW = Math.min(240, Math.max(120, cssW - 120));
     const bx = (cssW - barW) / 2, by = safeTop + 44;
     ctx.fillStyle = 'rgba(0,0,0,0.65)';
     ctx.fillRect(bx, by, barW, 8);

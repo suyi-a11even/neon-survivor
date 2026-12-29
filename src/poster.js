@@ -100,9 +100,8 @@ export function makePoster(res) {
     ctx.fillStyle = '#9fb6d6';
     ctx.fillText('本局构筑', W / 2, 1410);
 
-    const cols = Math.min(4, owned.length);
-    const gap = 24, bw = 200, bh = 74;
-    const shown = owned.slice(0, 8);
+    const gap = 22, bw = 200, bh = 68;
+    const shown = owned.slice(0, 12);
     shown.forEach(([id, lv], idx) => {
       const info = skillInfo(id);
       if (!info) return;
@@ -111,17 +110,17 @@ export function makePoster(res) {
       const rowCount = Math.min(4, shown.length - row * 4);
       const startX = (W - (rowCount * bw + (rowCount - 1) * gap)) / 2;
       const x = startX + col * (bw + gap);
-      const y = 1445 + row * (bh + 18);
+      const y = 1438 + row * (bh + 14);
       ctx.save();
       ctx.fillStyle = 'rgba(15, 4, 38, 0.9)';
       ctx.strokeStyle = info.color;
       ctx.lineWidth = 2.5;
       roundRect(ctx, x, y, bw, bh, 14);
       ctx.fill(); ctx.stroke();
-      ctx.font = '700 30px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.font = '700 28px "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.fillStyle = info.color;
       ctx.textAlign = 'center';
-      ctx.fillText(`${info.icon} ${info.name} ${lv}`, x + bw / 2, y + 48);
+      ctx.fillText(`${info.icon} ${info.name} ${lv}`, x + bw / 2, y + 44, bw - 16);
       ctx.restore();
     });
   }
@@ -135,7 +134,7 @@ export function makePoster(res) {
   }
   ctx.font = '700 36px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillStyle = '#e8f7ff';
-  ctx.fillText('你能撑过 5 分钟吗？扫码 / 点链接来战', W / 2, 1800);
+  ctx.fillText('你能撑过 5 分钟吗？来挑战我的记录', W / 2, 1805);
 
   return c.toDataURL('image/png');
 }

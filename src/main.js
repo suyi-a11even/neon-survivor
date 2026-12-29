@@ -39,6 +39,7 @@ resize();
 // 首次用户交互解锁音频（iOS Safari / 微信）
 const unlockAudio = () => sound.unlock();
 window.addEventListener('pointerdown', unlockAudio, { passive: true });
+window.addEventListener('touchend', unlockAudio, { passive: true });
 window.addEventListener('keydown', unlockAudio, { passive: true });
 
 let resultShown = false;
@@ -52,6 +53,7 @@ function startNewRun() {
   game = createGame();
   game.view.w = view.cssW / view.scale;
   game.view.h = view.cssH / view.scale;
+  ui.clearBossBanner();
   ui.showPlaying();
 }
 
@@ -64,6 +66,7 @@ function pauseRun() {
 
 function resumeRun() {
   if (game.phase !== 'paused') return;
+  sound.unlock();
   game.phase = 'playing';
   ui.showPlaying();
 }
@@ -93,7 +96,7 @@ function consumeEvents() {
       case 'kill':
         particles.burst(ev.x, ev.y, ev.color, ev.big ? 40 : 8, ev.big ? 280 : 180, ev.big ? 0.6 : 0.35);
         if (ev.big) view.shake = 0.25;
-        sound.play('kill');
+        sound.play(ev.big ? 'killBig' : 'kill');
         break;
       case 'hurt':
         view.shake = 0.15;

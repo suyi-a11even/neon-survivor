@@ -74,11 +74,18 @@ export function createUI(handlers) {
     },
 
     showResult(posterUrl) {
+      clearTimeout(bannerTimer);
+      el.bossBanner.classList.add('hidden');
       el.poster.src = posterUrl;
       el.result.classList.remove('hidden');
       el.levelup.classList.add('hidden');
       el.pause.classList.add('hidden');
       el.btnPause.classList.add('hidden');
+    },
+
+    clearBossBanner() {
+      clearTimeout(bannerTimer);
+      el.bossBanner.classList.add('hidden');
     },
 
     flashBossBanner() {
