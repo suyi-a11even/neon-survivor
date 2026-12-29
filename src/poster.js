@@ -49,10 +49,10 @@ export function makePoster(res) {
 
   // 顶部标题（厚描边贴纸字）
   ctx.textAlign = 'center';
-  stickerText(ctx, '怪咖特攻队', W / 2, 195, 102, s2 ? '#1c7ed6' : '#e63946', 18);
+  stickerText(ctx, '别碰我！', W / 2, 195, 112, s2 ? '#1c7ed6' : '#e63946', 18);
   ctx.font = `800 34px ${FONT}`;
   ctx.fillStyle = s2 ? '#1971c2' : '#b02a37';
-  ctx.fillText(s2 ? '🦸 第 2 关 · 大便超人卫浴大作战 🚽' : '🏮 第 1 关 · 墨镜金鼠新春突围 🏮', W / 2, 260);
+  ctx.fillText(s2 ? '🦸 第 2 关 · 大便超人躲卷纸 🚽' : '🏮 第 1 关 · 墨镜金鼠躲猫猫 🏮', W / 2, 260);
 
   // 绘制关卡主角插画（通关戴皇冠）
   ctx.save();
