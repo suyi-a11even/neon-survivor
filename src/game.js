@@ -74,9 +74,10 @@ function endGame(g, win) {
 }
 
 function openLevelUp(g) {
+  const entering = g.phase !== 'levelup';
   g.phase = 'levelup';
   g.choices = rollChoices(g.player.skills, g.rng, 3);
-  g.events.push({ type: 'levelup' });
+  if (entering) g.events.push({ type: 'levelup' });
 }
 
 // 看广告复活：每局一次

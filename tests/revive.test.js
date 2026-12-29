@@ -75,10 +75,12 @@ test('ad extra pick adds one more level-up choice, limited per run', () => {
   g.choices = ['rapid', 'power', 'swift'];
   assert.equal(grantExtraPick(g), true);
   assert.equal(g.adPicksLeft, 2);
+  g.events.length = 0; // initial levelup event was already consumed when modal opened
   chooseSkill(g, 'rapid');
   assert.equal(g.phase, 'levelup');
   chooseSkill(g, g.choices[0]);
   assert.equal(g.phase, 'playing');
+  assert.equal(g.events.some((e) => e.type === 'levelup'), false);
 });
 
 test('ad extra pick fails when exhausted or not leveling up', () => {

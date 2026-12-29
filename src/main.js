@@ -227,6 +227,7 @@ function consumeEvents() {
         sound.play('boss');
         break;
       case 'levelup':
+        if (game.phase !== 'levelup') break;
         joy.reset();
         adUsedThisLevelModal = false;
         view.flash = 0.32;

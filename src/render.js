@@ -10,14 +10,16 @@ const MOUSE_SIZE = 46;
 let ground = null;
 const visible = [];
 
-export function outlinedText(ctx, text, x, y, size, fill, stroke = OUT, lw = size * 0.24) {
+export function outlinedText(ctx, text, x, y, size, fill, stroke = OUT, lw = size * 0.24, maxWidth) {
   ctx.font = `900 ${size}px ${FONT}`;
   ctx.lineJoin = 'round';
   ctx.lineWidth = lw;
   ctx.strokeStyle = stroke;
-  ctx.strokeText(text, x, y);
+  if (maxWidth) ctx.strokeText(text, x, y, maxWidth);
+  else ctx.strokeText(text, x, y);
   ctx.fillStyle = fill;
-  ctx.fillText(text, x, y);
+  if (maxWidth) ctx.fillText(text, x, y, maxWidth);
+  else ctx.fillText(text, x, y);
 }
 
 function pill(ctx, x, y, w, h, fill, lw = 2.5) {
@@ -350,7 +352,7 @@ function drawHud(ctx, g, fx, view, boss) {
     ctx.scale(pop, pop);
     ctx.rotate(Math.sin(t * 10) * 0.03);
     ctx.textAlign = 'center';
-    outlinedText(ctx, bn.text, 0, 0, 34, bn.color || '#ffd43b', OUT, 8);
+    outlinedText(ctx, bn.text, 0, 0, 28, bn.color || '#ffd43b', OUT, 7, Math.max(180, (cssW - 36) / pop));
     ctx.restore();
   }
   ctx.textBaseline = 'alphabetic';
