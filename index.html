@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05010f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="霓虹幸存者" />
+  <meta name="description" content="霓虹幸存者 Neon Survivor：单指操控的赛博霓虹割草生存小游戏，撑过 5 分钟！" />
+  <title>霓虹幸存者 · Neon Survivor</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="safe-probe"></div>
+
+  <button id="btn-pause" class="icon-btn hidden" aria-label="暂停">❚❚</button>
+  <div id="boss-banner" class="hidden">⚠ BOSS 来袭 ⚠</div>
+
+  <section id="menu" class="overlay">
+    <div class="panel">
+      <h1 class="title"><span class="neon-c">NEON</span><br /><span class="neon-m">SURVIVOR</span></h1>
+      <p class="subtitle">霓 虹 幸 存 者</p>
+      <ul class="howto">
+        <li>👆 单指任意位置拖动移动</li>
+        <li>⚡ 自动攻击最近的敌人</li>
+        <li>💎 吃经验升级，三选一技能</li>
+        <li>⏱ 撑过 <b>5 分钟</b> 即通关</li>
+      </ul>
+      <p id="menu-best" class="best"></p>
+      <button id="btn-start" class="neon-btn">开始游戏</button>
+    </div>
+  </section>
+
+  <section id="levelup" class="overlay hidden">
+    <div class="panel">
+      <h2 class="neon-y">LEVEL UP!</h2>
+      <p class="hint">选择一个强化</p>
+      <div id="choices"></div>
+    </div>
+  </section>
+
+  <section id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2 class="neon-c">已暂停</h2>
+      <button id="btn-resume" class="neon-btn">继续</button>
+      <button id="btn-sound" class="neon-btn ghost">音效：开</button>
+      <button id="btn-restart" class="neon-btn ghost">重新开始</button>
+    </div>
+  </section>
+
+  <section id="result" class="overlay hidden">
+    <div class="panel result-panel">
+      <img id="poster" alt="分数海报" />
+      <p class="hint">长按图片保存，发给朋友来挑战 👆</p>
+      <button id="btn-again" class="neon-btn">再来一局</button>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "neon-survivor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "霓虹幸存者 - 手机竖屏 H5 割草生存游戏",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}
