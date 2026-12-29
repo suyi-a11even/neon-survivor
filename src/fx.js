@@ -72,8 +72,11 @@ const CONFETTI_COLORS = ['#ffd43b', '#ff6b6b', '#ff922b', '#ffccd5', '#fff3bf'];
 export class Snow {
   constructor(n = 48) {
     this.n = n;
+    this.stage = 1;
     this.flakes = [];
   }
+
+  setStage(stage) { this.stage = stage; }
 
   update(dt, w, h) {
     while (this.flakes.length < this.n) {
@@ -97,14 +100,32 @@ export class Snow {
 
   draw(ctx) {
     ctx.save();
-    for (const f of this.flakes) {
-      ctx.fillStyle = f.col;
-      ctx.globalAlpha = 0.78;
-      ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.rotate(f.ph);
-      ctx.fillRect(-f.r, -f.r * 0.55, f.r * 2, f.r * 1.1);
-      ctx.restore();
+    if (this.stage === 2) {
+      // 第二关：漂浮七彩透明肥皂泡泡
+      for (const f of this.flakes) {
+        const r = f.r * 2.1;
+        ctx.globalAlpha = 0.52;
+        ctx.fillStyle = 'rgba(165, 216, 255, 0.35)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(f.x - r * 0.3, f.y - r * 0.3, r * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      for (const f of this.flakes) {
+        ctx.fillStyle = f.col;
+        ctx.globalAlpha = 0.78;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.ph);
+        ctx.fillRect(-f.r, -f.r * 0.55, f.r * 2, f.r * 1.1);
+        ctx.restore();
+      }
     }
     ctx.restore();
   }

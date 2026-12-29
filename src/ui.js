@@ -1,17 +1,18 @@
 import { formatTime } from './format.js';
 import { skillInfo } from './skills.js';
-import { drawMouse } from './sprites.js';
+import { drawMouse, drawPoopHero } from './sprites.js';
 import { AD_EXTRA_PICKS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 
-function paintMouseCanvas(canvas, crown = false) {
+function paintHeroCanvas(canvas, stage = 1, crown = false) {
   if (!canvas) return;
   const c = canvas.getContext('2d');
   c.clearRect(0, 0, canvas.width, canvas.height);
   c.save();
   c.scale(canvas.width / 128, canvas.height / 128);
-  drawMouse(c, { crown });
+  if (stage === 2) drawPoopHero(c, { crown });
+  else drawMouse(c, { crown });
   c.restore();
 }
 
@@ -19,6 +20,13 @@ export function createUI(handlers) {
   const el = {
     menu: $('menu'),
     menuBest: $('menu-best'),
+    menuTitle: $('menu-title'),
+    menuSub: $('menu-sub'),
+    heroTag: $('hero-tag'),
+    btnStart: $('btn-start'),
+    tabS1: $('tab-s1'),
+    tabS2: $('tab-s2'),
+    btnNextStage: $('btn-next-stage'),
     heroMouse: $('hero-mouse'),
     levelup: $('levelup'),
     choices: $('choices'),
@@ -43,14 +51,33 @@ export function createUI(handlers) {
     adClaim: $('ad-claim'),
   };
 
-  paintMouseCanvas(el.heroMouse, false);
-  paintMouseCanvas(el.adCanvas, true);
+  paintHeroCanvas(el.heroMouse, 1, false);
+  paintHeroCanvas(el.adCanvas, 1, true);
 
+  function syncMenuStage(stage) {
+    const s2 = stage === 2;
+    el.tabS1.classList.toggle('active', !s2);
+    el.tabS2.classList.toggle('active', s2);
+    paintHeroCanvas(el.heroMouse, stage, false);
+    paintHeroCanvas(el.adCanvas, stage, true);
+    el.heroTag.textContent = s2 ? '🦸 卫生间大便超人' : '🏮 墨镜锦衣金鼠';
+    el.menuTitle.textContent = s2 ? '大便超人大作战' : '锦衣鼠鼠大作战';
+    el.menuTitle.style.color = s2 ? '#1c7ed6' : '#e63946';
+    el.menuSub.textContent = s2 ? '🚽 蓝白瓷砖 · 大便超人痛扁卫浴怪 🫧' : '🏮 张灯结彩 · 环状炮口爽快割草 🏮';
+    el.btnStart.textContent = s2 ? '开始第 2 关 💩' : '开始第 1 关 🐾';
+    el.bossBanner.textContent = s2 ? '👑 黄金马桶王来袭！小心泡泡 👑' : '👑 猫老大来袭！小心毛线球 👑';
+  }
+
+  el.tabS1.addEventListener('click', () => { syncMenuStage(1); handlers.onSelectStage(1); });
+  el.tabS2.addEventListener('click', () => { syncMenuStage(2); handlers.onSelectStage(2); });
   $('btn-start').addEventListener('click', handlers.onStart);
   $('btn-pause').addEventListener('click', handlers.onPause);
   el.btnUlt.addEventListener('click', handlers.onUlt);
   $('btn-resume').addEventListener('click', handlers.onResume);
   $('btn-restart').addEventListener('click', handlers.onStart);
+  $('btn-menu').addEventListener('click', handlers.onMenu);
+  $('btn-res-menu').addEventListener('click', handlers.onMenu);
+  el.btnNextStage.addEventListener('click', handlers.onNextStage);
   $('btn-again').addEventListener('click', handlers.onStart);
   el.btnAdPick.addEventListener('click', handlers.onAdExtraPick);
   el.btnRevive.addEventListener('click', handlers.onAdRevive);
@@ -125,11 +152,13 @@ export function createUI(handlers) {
 
   return {
     showMockAd,
+    syncMenuStage,
 
-    showMenu(best) {
+    showMenu(best, stage = 1) {
+      syncMenuStage(stage);
       el.menuBest.textContent = best
-        ? `🏅 最高纪录：${formatTime(best.time)} · 击退 ${best.kills} 只猫`
-        : '🌱 还没有纪录，快带鼠鼠打第一局！';
+        ? `🏅 最高纪录：${formatTime(best.time)} · 击退 ${best.kills} 只怪`
+        : '🌱 还没有纪录，快选个角色打第一局！';
       hideOverlays();
       el.menu.classList.remove('hidden');
       el.btnPause.classList.add('hidden');
@@ -199,11 +228,12 @@ export function createUI(handlers) {
       el.levelup.classList.remove('hidden');
     },
 
-    showResult(posterUrl) {
+    showResult(posterUrl, showNextStage = false) {
       clearTimeout(bannerTimer);
       el.bossBanner.classList.add('hidden');
       hideOverlays();
       el.poster.src = posterUrl;
+      el.btnNextStage.classList.toggle('hidden', !showNextStage);
       el.result.classList.remove('hidden');
       el.btnPause.classList.add('hidden');
       el.btnUlt.classList.add('hidden');

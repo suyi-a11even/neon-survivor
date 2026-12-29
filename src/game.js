@@ -14,8 +14,9 @@ import { createBoss, updateBossAttack, BOSS } from './boss.js';
 
 export const FIRE_RANGE = 420;
 
-export function createGame(seed = (Date.now() & 0x7fffffff)) {
+export function createGame(seed = (Date.now() & 0x7fffffff), stage = 1) {
   return {
+    stage,
     phase: 'playing',
     time: 0,
     win: false,

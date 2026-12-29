@@ -2,12 +2,12 @@ import { GAME_DURATION, RAINBOW, COLORS } from './config.js';
 import { formatTime } from './format.js';
 import { xpToNext } from './gems.js';
 import { LASER } from './weapons.js';
-import { getSprites, getGroundTile, decorAt, DECOR_CELL, OUT } from './sprites.js';
+import { getSprites, getGroundTile, getBathroomTile, decorAt, DECOR_CELL, OUT } from './sprites.js';
 
 export const FONT = '"Yuanti SC","YouYuan","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 const CAT_SCALE = 3.2;
 const MOUSE_SIZE = 46;
-let ground = null;
+const grounds = {};
 const visible = [];
 
 export function outlinedText(ctx, text, x, y, size, fill, stroke = OUT, lw = size * 0.24, maxWidth) {
@@ -35,18 +35,20 @@ function pill(ctx, x, y, w, h, fill, lw = 2.5) {
   if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = OUT; ctx.stroke(); }
 }
 
-function getGround(ctx) {
-  if (!ground) {
-    ground = ctx.createPattern(getGroundTile(), 'repeat');
-    if (ground && ground.setTransform && typeof DOMMatrix !== 'undefined') {
-      ground.setTransform(new DOMMatrix().scaleSelf(0.5, 0.5));
+function getGround(ctx, stage) {
+  if (!grounds[stage]) {
+    const pat = ctx.createPattern(stage === 2 ? getBathroomTile() : getGroundTile(), 'repeat');
+    if (pat && pat.setTransform && typeof DOMMatrix !== 'undefined') {
+      pat.setTransform(new DOMMatrix().scaleSelf(0.5, 0.5));
     }
+    grounds[stage] = pat;
   }
-  return ground;
+  return grounds[stage];
 }
 
 export function render(ctx, g, fx, joy, view) {
-  const S = getSprites();
+  const stage = g.stage || 1;
+  const S = getSprites(stage);
   const { cssW, cssH, dpr, scale, safeTop } = view;
   const W = ctx.canvas.width, H = ctx.canvas.height;
   const p = g.player;
@@ -63,8 +65,8 @@ export function render(ctx, g, fx, joy, view) {
   const left = p.x - vw / 2 - 80, right = p.x + vw / 2 + 80;
   const top = p.y - vh / 2 - 80, bottom = p.y + vh / 2 + 80;
 
-  // 雪地
-  ctx.fillStyle = getGround(ctx) || COLORS.ground;
+  // 地面（第 1 关喜庆广场 / 第 2 关卫生间瓷砖）
+  ctx.fillStyle = getGround(ctx, stage) || (stage === 2 ? '#e7f5ff' : COLORS.ground);
   ctx.fillRect(left, top, right - left, bottom - top);
 
   // 地面装饰
@@ -206,34 +208,44 @@ export function render(ctx, g, fx, joy, view) {
     ctx.restore();
   }
 
-  // 瓜子子弹（普通瓜子 + 环状齐射金色瓜子）
+  // 子弹（第 1 关瓜子 / 第 2 关迷你超人便便弹）
   const bullets = g.bullets.active;
   if (bullets.length) {
-    ctx.fillStyle = COLORS.seed;
+    ctx.fillStyle = stage === 2 ? '#8d5524' : COLORS.seed;
     ctx.beginPath();
     for (const b of bullets) {
       if (b.ring) continue;
       const a = Math.atan2(b.vy, b.vx);
       const ca = Math.cos(a), sa = Math.sin(a);
-      ctx.moveTo(b.x + ca * 6.5, b.y + sa * 6.5);
-      ctx.ellipse(b.x, b.y, 6.5, 3.4, a, 0, Math.PI * 2);
+      if (stage === 2) {
+        ctx.moveTo(b.x + 5.5, b.y);
+        ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2);
+      } else {
+        ctx.moveTo(b.x + ca * 6.5, b.y + sa * 6.5);
+        ctx.ellipse(b.x, b.y, 6.5, 3.4, a, 0, Math.PI * 2);
+      }
     }
     ctx.fill();
-    ctx.strokeStyle = COLORS.seedStripe;
+    ctx.strokeStyle = stage === 2 ? '#ffd43b' : COLORS.seedStripe;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     for (const b of bullets) {
       if (b.ring) continue;
-      const a = Math.atan2(b.vy, b.vx);
-      const ca = Math.cos(a), sa = Math.sin(a);
-      ctx.moveTo(b.x - ca * 3.6, b.y - sa * 3.6);
-      ctx.lineTo(b.x + ca * 3.6, b.y + sa * 3.6);
+      if (stage === 2) {
+        ctx.moveTo(b.x + 5.5, b.y);
+        ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2);
+      } else {
+        const a = Math.atan2(b.vy, b.vx);
+        const ca = Math.cos(a), sa = Math.sin(a);
+        ctx.moveTo(b.x - ca * 3.6, b.y - sa * 3.6);
+        ctx.lineTo(b.x + ca * 3.6, b.y + sa * 3.6);
+      }
     }
     ctx.stroke();
 
-    // 金色环状瓜子
+    // 环状金色齐射弹
     ctx.fillStyle = '#ffd43b';
-    ctx.strokeStyle = '#e63946';
+    ctx.strokeStyle = stage === 2 ? '#8d5524' : '#e63946';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     for (const b of bullets) {
@@ -469,7 +481,7 @@ function drawHud(ctx, g, fx, view, boss) {
 
   // 击杀
   ctx.textAlign = 'left';
-  outlinedText(ctx, `🐾 ${g.kills}`, 12, ty + 1, 17, '#ffffff', OUT, 4);
+  outlinedText(ctx, `${g.stage === 2 ? '💩' : '🐾'} ${g.kills}`, 12, ty + 1, 17, '#ffffff', OUT, 4);
 
   // 连击
   const combo = fx.combo;
@@ -489,7 +501,7 @@ function drawHud(ctx, g, fx, view, boss) {
     const bw = Math.min(240, Math.max(120, cssW - 120));
     const bx = (cssW - bw) / 2, by = safeTop + 120;
     ctx.textAlign = 'center';
-    outlinedText(ctx, '👑 猫老大', cssW / 2, by - 11, 14, '#ffd43b', OUT, 3.5);
+    outlinedText(ctx, g.stage === 2 ? '👑 黄金马桶王' : '👑 猫老大', cssW / 2, by - 11, 14, '#ffd43b', OUT, 3.5);
     pill(ctx, bx, by, bw, 12, '#ffffff', 2.5);
     const k = Math.max(0, boss.hp / boss.maxHp);
     if (k > 0) pill(ctx, bx, by, Math.max(12, bw * k), 12, '#ff6b6b', 2.5);

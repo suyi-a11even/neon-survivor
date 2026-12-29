@@ -1,6 +1,6 @@
 import { formatTime } from './format.js';
 import { skillInfo } from './skills.js';
-import { drawMouse, OUT } from './sprites.js';
+import { drawMouse, drawPoopHero, OUT } from './sprites.js';
 
 const FONT = '"Yuanti SC","YouYuan","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 
@@ -11,11 +11,18 @@ export function makePoster(res) {
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
 
-  // 喜庆新春红金渐变背景
+  const s2 = res.stage === 2;
+  // 背景渐变（第 1 关红金新春 / 第 2 关超人蓝白卫浴）
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#c92a2a');
-  bg.addColorStop(0.55, '#e63946');
-  bg.addColorStop(1, '#ff922b');
+  if (s2) {
+    bg.addColorStop(0, '#1c7ed6');
+    bg.addColorStop(0.55, '#4dabf7');
+    bg.addColorStop(1, '#a5d8ff');
+  } else {
+    bg.addColorStop(0, '#c92a2a');
+    bg.addColorStop(0.55, '#e63946');
+    bg.addColorStop(1, '#ff922b');
+  }
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
@@ -42,12 +49,12 @@ export function makePoster(res) {
 
   // 顶部标题（厚描边贴纸字）
   ctx.textAlign = 'center';
-  stickerText(ctx, '锦衣鼠鼠大作战', W / 2, 195, 92, '#e63946', 18);
+  stickerText(ctx, s2 ? '大便超人大作战' : '锦衣鼠鼠大作战', W / 2, 195, 92, s2 ? '#1c7ed6' : '#e63946', 18);
   ctx.font = `800 34px ${FONT}`;
-  ctx.fillStyle = '#b02a37';
-  ctx.fillText('🏮 墨镜金鼠 · 新春喜庆割草 🏮', W / 2, 260);
+  ctx.fillStyle = s2 ? '#1971c2' : '#b02a37';
+  ctx.fillText(s2 ? '🦸 第 2 关 · 卫生间瓷砖保卫战 🚽' : '🏮 第 1 关 · 墨镜金鼠新春割草 🏮', W / 2, 260);
 
-  // 绘制原创穿羽绒服的小老鼠插画（通关戴皇冠）
+  // 绘制关卡主角插画（通关戴皇冠）
   ctx.save();
   ctx.fillStyle = res.win ? '#fff3bf' : '#e7f5ff';
   ctx.beginPath();
@@ -58,12 +65,15 @@ export function makePoster(res) {
   ctx.stroke();
   ctx.translate(W / 2 - 118, 430 - 118);
   ctx.scale(236 / 128, 236 / 128);
-  drawMouse(ctx, { crown: !!res.win });
+  if (s2) drawPoopHero(ctx, { crown: !!res.win });
+  else drawMouse(ctx, { crown: !!res.win });
   ctx.restore();
 
   // 通关 / 摔倒徽章
   const badgeBg = res.win ? '#51cf66' : '#ff6b6b';
-  const badgeText = res.win ? '★ 成功撑过寒冬！ ★' : '被猫猫包围啦～';
+  const badgeText = res.win
+    ? (s2 ? '★ 称霸卫生间！ ★' : '★ 成功撑过寒冬！ ★')
+    : (s2 ? '被冲走啦～再来！' : '被猫猫包围啦～');
   drawPill(ctx, W / 2 - 260, 586, 520, 78, badgeBg, 8);
   stickerText(ctx, badgeText, W / 2, 638, 44, '#ffffff', 9);
 
@@ -95,7 +105,7 @@ export function makePoster(res) {
   };
 
   drawStat(110, 748, 415, 170, '⏱', '存活时间', formatTime(res.time), '#ff9f43');
-  drawStat(555, 748, 415, 170, '🐾', '击退猫咪', String(res.kills), '#ff6b6b');
+  drawStat(555, 748, 415, 170, s2 ? '🚽' : '🐾', s2 ? '击退卫浴怪' : '击退猫咪', String(res.kills), '#ff6b6b');
   drawStat(110, 944, 415, 170, '🧀', '最终等级', `Lv.${res.level}`, '#51cf66');
   drawStat(555, 944, 415, 170, '🔥', '最高连击', `${res.maxCombo || 0}`, '#845ef7');
 

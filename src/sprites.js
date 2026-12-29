@@ -326,12 +326,192 @@ function drawGift(c) {
   ellipse(c, 76, 30, 13, 9, '#ffd43b');
 }
 
-let cache = null;
+// 第二关原创主角：大便超人（可爱螺旋巧克力便便 + 大红超人披风 + 红色眼罩 + 胸口金色 S 徽章）
+export function drawPoopHero(c, opts = {}) {
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  // 飘扬大红超人披风
+  c.beginPath();
+  c.moveTo(30, 68);
+  c.quadraticCurveTo(8, 96, 18, 118);
+  c.lineTo(110, 118);
+  c.quadraticCurveTo(120, 96, 98, 68);
+  c.closePath();
+  c.fillStyle = '#e63946'; c.fill();
+  c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  // 便便底层
+  ellipse(c, 64, 96, 42, 20, '#8d5524');
+  // 便便中层
+  ellipse(c, 64, 72, 33, 18, '#a46434');
+  // 便便顶层 + 可爱螺旋尖尖
+  ellipse(c, 64, 48, 23, 15, '#b8743e');
+  c.beginPath();
+  c.moveTo(52, 38);
+  c.quadraticCurveTo(64, 14, 74, 24);
+  c.quadraticCurveTo(72, 34, 76, 40);
+  c.closePath();
+  c.fillStyle = '#b8743e'; c.fill();
+  c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  // 丝滑高光
+  ellipse(c, 48, 68, 7, 3.2, 'rgba(255,255,255,0.35)', false);
+  ellipse(c, 42, 92, 9, 3.8, 'rgba(255,255,255,0.3)', false);
+  // 红色超人眼罩
+  roundRect(c, 34, 56, 60, 17, 8);
+  c.fillStyle = '#e63946'; c.fill();
+  c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+  // 亮闪闪超人眼睛
+  circle(c, 50, 64.5, 6, '#ffffff', true, 2);
+  circle(c, 78, 64.5, 6, '#ffffff', true, 2);
+  circle(c, 51, 64.5, 3.2, OUT, false);
+  circle(c, 79, 64.5, 3.2, OUT, false);
+  circle(c, 49.5, 63, 1.4, '#ffffff', false);
+  circle(c, 77.5, 63, 1.4, '#ffffff', false);
+  // 自信露齿大笑
+  c.beginPath();
+  c.moveTo(54, 78); c.quadraticCurveTo(64, 87, 74, 78);
+  c.closePath();
+  c.fillStyle = '#ffffff'; c.fill();
+  c.lineWidth = 2.4; c.strokeStyle = OUT; c.stroke();
+  // 胸口金色超人菱形 S 徽章
+  poly(c, [64, 87, 76, 97, 64, 108, 52, 97], '#ffd43b', true, 2.8);
+  c.fillStyle = '#e63946';
+  c.font = '900 13px sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('S', 64, 98);
+  c.textBaseline = 'alphabetic';
+  if (opts.crown) crown(c, 64, 2, 34);
+}
 
-export function getSprites() {
-  if (cache) return cache;
+// 第二关敌人：暴走卷纸怪 / 胖胖马桶搋子 / 泡泡肥皂 / 黄金马桶王 Boss
+function drawRollEnemy(c) {
+  c.lineJoin = 'round';
+  roundRect(c, 28, 34, 72, 74, 12);
+  c.fillStyle = '#ffffff'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = OUT; c.stroke();
+  ellipse(c, 64, 36, 36, 12, '#f1f3f5', true, 4);
+  ellipse(c, 64, 36, 13, 4.5, '#adb5bd', true, 3);
+  // 凶凶的眼睛和眉毛
+  circle(c, 49, 68, 6, OUT, false); circle(c, 79, 68, 6, OUT, false);
+  circle(c, 47.5, 66, 2, '#fff', false); circle(c, 77.5, 66, 2, '#fff', false);
+  line(c, 39, 56, 56, 62, 4); line(c, 89, 56, 72, 62, 4);
+  c.beginPath(); c.moveTo(54, 86); c.quadraticCurveTo(64, 80, 74, 86); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+}
+
+function drawPlungerEnemy(c) {
+  c.lineJoin = 'round';
+  roundRect(c, 58, 12, 12, 54, 5);
+  c.fillStyle = '#deb887'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  c.beginPath();
+  c.arc(64, 96, 40, Math.PI, 0);
+  c.lineTo(104, 108); c.lineTo(24, 108); c.closePath();
+  c.fillStyle = '#e63946'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = OUT; c.stroke();
+  circle(c, 49, 84, 6.5, '#fff', true, 2.5); circle(c, 79, 84, 6.5, '#fff', true, 2.5);
+  circle(c, 50, 84, 3, OUT, false); circle(c, 80, 84, 3, OUT, false);
+  line(c, 38, 72, 56, 77, 4); line(c, 90, 72, 72, 77, 4);
+}
+
+function drawSoapEnemy(c) {
+  c.lineJoin = 'round';
+  roundRect(c, 20, 40, 88, 60, 26);
+  c.fillStyle = '#66d9e8'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = OUT; c.stroke();
+  circle(c, 28, 36, 12, 'rgba(255,255,255,0.85)', true, 3);
+  circle(c, 102, 42, 9, 'rgba(255,255,255,0.85)', true, 3);
+  circle(c, 48, 68, 6, OUT, false); circle(c, 80, 68, 6, OUT, false);
+  circle(c, 46.5, 66, 2, '#fff', false); circle(c, 78.5, 66, 2, '#fff', false);
+  line(c, 38, 56, 54, 61, 4); line(c, 90, 56, 74, 61, 4);
+  ellipse(c, 64, 83, 8, 5, '#ff8787', true, 2.5);
+}
+
+function drawToiletBoss(c) {
+  c.lineJoin = 'round';
+  // 水箱
+  roundRect(c, 26, 24, 76, 46, 10);
+  c.fillStyle = '#ffe066'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = OUT; c.stroke();
+  // 马桶底座
+  roundRect(c, 38, 92, 52, 26, 8);
+  c.fillStyle = '#ffd43b'; c.fill(); c.stroke();
+  // 马桶座圈
+  ellipse(c, 64, 82, 44, 24, '#fff9db', true, 4.5);
+  ellipse(c, 64, 82, 28, 13, '#4dabf7', true, 3);
+  // 怒目水箱脸
+  circle(c, 47, 48, 6.5, OUT, false); circle(c, 81, 48, 6.5, OUT, false);
+  circle(c, 45.5, 46, 2.2, '#fff', false); circle(c, 79.5, 46, 2.2, '#fff', false);
+  line(c, 36, 36, 55, 43, 4.5); line(c, 92, 36, 73, 43, 4.5);
+  crown(c, 64, 2, 44);
+}
+
+function drawMiniRoll(c) {
+  roundRect(c, 28, 34, 72, 66, 12);
+  c.fillStyle = '#ffd43b'; c.fill(); c.lineWidth = 7; c.strokeStyle = OUT; c.stroke();
+  ellipse(c, 64, 38, 36, 13, '#fff9db', true, 7);
+  ellipse(c, 64, 38, 12, 4.5, '#f08c00', false);
+}
+
+function drawSoapBall(c) {
+  circle(c, 64, 64, 48, '#4dabf7', true, 8);
+  ellipse(c, 48, 46, 16, 10, 'rgba(255,255,255,0.75)', false);
+}
+
+function drawToiletDecor(c) {
+  roundRect(c, 36, 18, 56, 46, 8);
+  c.fillStyle = '#ffffff'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  roundRect(c, 44, 88, 40, 26, 6);
+  c.fill(); c.stroke();
+  ellipse(c, 64, 76, 38, 22, '#f8f9fa', true, 4);
+  ellipse(c, 64, 76, 24, 12, '#a5d8ff', true, 3);
+}
+
+function drawPaperTower(c) {
+  for (const y of [82, 54, 26]) {
+    roundRect(c, 34, y, 60, 32, 8);
+    c.fillStyle = '#ffffff'; c.fill(); c.lineWidth = 3.5; c.strokeStyle = OUT; c.stroke();
+    ellipse(c, 64, y + 4, 30, 8, '#f1f3f5', true, 3);
+  }
+}
+
+function drawBubbleCluster(c) {
+  circle(c, 48, 80, 24, 'rgba(116,192,252,0.55)', true, 3.5);
+  circle(c, 82, 84, 20, 'rgba(247,131,172,0.5)', true, 3.5);
+  circle(c, 66, 62, 16, 'rgba(178,242,187,0.55)', true, 3.5);
+  circle(c, 42, 72, 5, '#ffffff', false);
+}
+
+function drawCleanerBottle(c) {
+  roundRect(c, 40, 44, 48, 66, 12);
+  c.fillStyle = '#339af0'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  roundRect(c, 52, 22, 24, 24, 6);
+  c.fillStyle = '#ffd43b'; c.fill(); c.stroke();
+  roundRect(c, 48, 62, 32, 26, 6);
+  c.fillStyle = '#ffffff'; c.fill();
+}
+
+let cache1 = null;
+let cache2 = null;
+
+export function getSprites(stage = 1) {
+  if (stage === 2) {
+    if (cache2) return cache2;
+    cache2 = {
+      mouse: variants(build(192, (c) => drawPoopHero(c))),
+      cats: {
+        tri: variants(build(128, drawRollEnemy)),
+        sq: variants(build(160, drawPlungerEnemy)),
+        hex: variants(build(160, drawSoapEnemy)),
+        boss: variants(build(320, drawToiletBoss)),
+      },
+      cheese: build(64, drawMiniRoll),
+      cookie: build(96, drawCookie),
+      yarn: build(64, drawSoapBall),
+      tree: build(192, drawToiletDecor),
+      snowman: build(160, drawPaperTower),
+      mound: build(128, drawBubbleCluster),
+      gift: build(96, drawCleanerBottle),
+    };
+    return cache2;
+  }
+  if (cache1) return cache1;
   const mouse = build(192, (c) => drawMouse(c));
-  cache = {
+  cache1 = {
     mouse: variants(mouse),
     cats: {
       tri: variants(build(128, (c) => drawCat(c, CAT_LOOKS.tri))),
@@ -347,7 +527,37 @@ export function getSprites() {
     mound: build(128, drawMound),
     gift: build(96, drawGift),
   };
-  return cache;
+  return cache1;
+}
+
+// 第二关：清爽蓝白卫生间瓷砖贴图（512px 代表 256 世界单位）
+export function getBathroomTile() {
+  const cv = makeCanvas(512);
+  const c = cv.getContext('2d');
+  c.scale(2, 2);
+  c.fillStyle = '#e7f5ff';
+  c.fillRect(0, 0, 256, 256);
+  // 交替马赛克淡蓝瓷砖
+  const s = 64;
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 4; x++) {
+      if ((x + y) % 2 === 0) {
+        c.fillStyle = '#d0ebff';
+        c.fillRect(x * s, y * s, s, s);
+      }
+      c.fillStyle = 'rgba(255,255,255,0.5)';
+      c.fillRect(x * s + 5, y * s + 5, 14, 4);
+    }
+  }
+  c.strokeStyle = 'rgba(255,255,255,0.92)';
+  c.lineWidth = 3;
+  c.beginPath();
+  for (let i = 0; i <= 256; i += s) {
+    c.moveTo(i, 0); c.lineTo(i, 256);
+    c.moveTo(0, i); c.lineTo(256, i);
+  }
+  c.stroke();
+  return cv;
 }
 
 // 512px 喜庆新春暖杏红金广场贴图，代表 256 世界单位

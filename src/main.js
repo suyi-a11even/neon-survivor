@@ -27,7 +27,8 @@ const fx = {
 };
 const sound = new Sound();
 
-let game = createGame();
+let selectedStage = 1;
+let game = createGame(undefined, selectedStage);
 game.phase = 'menu';
 
 const view = {
@@ -67,13 +68,15 @@ window.addEventListener('keydown', unlockAudio, { passive: true });
 let resultShown = false;
 let adUsedThisLevelModal = false;
 
-function startNewRun() {
+function startNewRun(stage = selectedStage) {
+  selectedStage = stage;
   sound.unlock();
   joy.reset();
   fx.particles.clear();
   fx.texts.clear();
   fx.rings.clear();
   fx.combo.reset();
+  fx.snow.setStage(stage);
   view.shake = 0;
   view.flash = 0;
   view.hurt = 0;
@@ -81,12 +84,22 @@ function startNewRun() {
   view.banner.t = 0;
   resultShown = false;
   adUsedThisLevelModal = false;
-  game = createGame();
+  game = createGame(undefined, stage);
   game.view.w = view.cssW / view.scale;
   game.view.h = view.cssH / view.scale;
+  ui.syncMenuStage(stage);
   ui.clearBossBanner();
   ui.showPlaying();
-  showBanner('🐾 撑过 5 分钟！', '#ffd43b', 1.5);
+  showBanner(stage === 2 ? '💩 大便超人出击！守卫卫生间！' : '🏮 锦衣鼠鼠出击！撑过 5 分钟！', '#ffd43b', 1.6);
+}
+
+function goMenu() {
+  joy.reset();
+  game.phase = 'menu';
+  game.stage = selectedStage;
+  fx.snow.setStage(selectedStage);
+  ui.clearBossBanner();
+  ui.showMenu(loadBest(), selectedStage);
 }
 
 function pauseRun() {
@@ -112,6 +125,7 @@ function finishAndShowPoster() {
   if (isNewBest) saveBest(cur);
   const best = isNewBest ? cur : prev;
   const url = makePoster({
+    stage: game.stage,
     win: game.win,
     time: game.time,
     kills: game.kills,
@@ -121,11 +135,18 @@ function finishAndShowPoster() {
     best,
     isNewBest,
   });
-  ui.showResult(url);
+  ui.showResult(url, game.stage === 1);
 }
 
 const ui = createUI({
-  onStart: startNewRun,
+  onSelectStage(stage) {
+    selectedStage = stage;
+    game.stage = stage;
+    fx.snow.setStage(stage);
+  },
+  onStart: () => startNewRun(selectedStage),
+  onNextStage: () => startNewRun(2),
+  onMenu: goMenu,
   onPause: pauseRun,
   onResume: resumeRun,
   onUlt() {
@@ -166,7 +187,7 @@ const ui = createUI({
 
 const ads = createAds({ adUnitId: DOUYIN_AD_UNIT_ID, mockShow: ui.showMockAd });
 
-ui.showMenu(loadBest());
+ui.showMenu(loadBest(), selectedStage);
 
 // 切后台 / 锁屏自动暂停
 document.addEventListener('visibilitychange', () => {

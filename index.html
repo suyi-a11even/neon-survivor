@@ -29,20 +29,24 @@
   <!-- 开始菜单 -->
   <section id="menu" class="overlay">
     <div class="panel sticker-box">
+      <div class="stage-tabs">
+        <button id="tab-s1" class="stage-tab active">🏮 第1关 · 锦衣鼠鼠</button>
+        <button id="tab-s2" class="stage-tab">💩 第2关 · 大便超人</button>
+      </div>
       <div class="hero-wrap">
         <canvas id="hero-mouse" width="160" height="160"></canvas>
-        <span class="hero-tag">🏮 墨镜锦衣金鼠</span>
+        <span id="hero-tag" class="hero-tag">🏮 墨镜锦衣金鼠</span>
       </div>
-      <h1 class="title">锦衣鼠鼠大作战</h1>
-      <p class="subtitle">🏮 张灯结彩 · 环状炮口爽快割草 🏮</p>
+      <h1 id="menu-title" class="title">锦衣鼠鼠大作战</h1>
+      <p id="menu-sub" class="subtitle">🏮 张灯结彩 · 环状炮口爽快割草 🏮</p>
       <ul class="howto">
-        <li>👆 <b>单指任意拖动</b> 丝滑走位</li>
-        <li>🎇 <b>环状瓜子炮 + 自动齐射</b> 扫清猫群</li>
-        <li>🧀 <b>超大磁吸捡奶酪</b> 升级保底出神装</li>
-        <li>⏱ 撑过 <b>5 分钟</b> 就是新春鼠王！</li>
+        <li>👆 <b>单指任意拖动</b> 优雅摇杆丝滑走位</li>
+        <li>🎇 <b>环状齐射 + 🛡️福气护盾</b> 攻守兼备</li>
+        <li>🧨 <b>右下角无双大招</b> 满能一键清屏翻盘</li>
+        <li>⏱ 撑过 <b>5 分钟</b> 通关解锁下一关！</li>
       </ul>
       <p id="menu-best" class="best"></p>
-      <button id="btn-start" class="cute-btn primary">开始求生 🐾</button>
+      <button id="btn-start" class="cute-btn primary">开始第 1 关 🐾</button>
     </div>
   </section>
 
@@ -73,7 +77,8 @@
       <h2 class="heading">☕ 喝口热可可歇会儿</h2>
       <button id="btn-resume" class="cute-btn primary">继续求生</button>
       <button id="btn-sound" class="cute-btn ghost">音效：开 🔊</button>
-      <button id="btn-restart" class="cute-btn ghost">重新开始</button>
+      <button id="btn-restart" class="cute-btn ghost">重新开始本关</button>
+      <button id="btn-menu" class="cute-btn ghost">切换关卡 / 主菜单</button>
     </div>
   </section>
 
@@ -82,7 +87,11 @@
     <div class="panel result-panel">
       <img id="poster" alt="鼠鼠战绩海报" />
       <p class="hint poster-hint">📱 长按海报保存，发给朋友比比谁撑得久！</p>
-      <button id="btn-again" class="cute-btn primary">再来一局 🌻</button>
+      <button id="btn-next-stage" class="cute-btn ad-btn hidden">🚀 进入第 2 关：大便超人！</button>
+      <div class="result-actions">
+        <button id="btn-again" class="cute-btn primary">再来一局</button>
+        <button id="btn-res-menu" class="cute-btn ghost">选关</button>
+      </div>
     </div>
   </section>
 
