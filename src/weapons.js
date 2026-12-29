@@ -1,8 +1,13 @@
 import { segDist2 } from './math.js';
+import { fireRing } from './bullets.js';
 
-export const ORBIT = { radius: 70, speed: 3, dmg: 8, hitGap: 0.3, bladeR: 9 };
-export const CHAIN = { interval: 1.5, range: 150, firstRange: 220, dmg: 12 };
-export const LASER = { interval: 3, length: 600, width: 16, dmg: 25, life: 0.25 };
+export const ORBIT = { radius: 78, speed: 3.4, dmg: 12, hitGap: 0.25, bladeR: 11 };
+export const CHAIN = { interval: 1.35, range: 165, firstRange: 240, dmg: 16 };
+export const LASER = { interval: 2.4, length: 600, width: 18, dmg: 28, life: 0.28 };
+export const RING = { baseInterval: 1.85, stepInterval: 0.2, minInterval: 0.85, dmg: 11, radius: 24 };
+
+export const ringCount = (lvl) => (lvl > 0 ? 2 + lvl * 2 : 0);
+export const ringInterval = (lvl) => Math.max(RING.minInterval, +(RING.baseInterval - lvl * RING.stepInterval).toFixed(2));
 
 // 从 origin 开始，每次跳到距上一目标最近且未命中的敌人
 export function chainTargets(origin, enemies, count, range = 150, firstRange = range) {
@@ -28,16 +33,44 @@ export function chainTargets(origin, enemies, count, range = 150, firstRange = r
 }
 
 export function createWeaponState() {
-  return { orbitAngle: 0, chainTimer: 0.5, laserTimer: 1, blades: [], bolts: [], beams: [] };
+  return {
+    orbitAngle: 0, chainTimer: 0.4, laserTimer: 0.8,
+    ringTimer: 0.25, ringAngle: 0, ringFlash: 0,
+    blades: [], ringPorts: [], bolts: [], beams: [],
+  };
 }
 
-// hit(e, dmg) 由 game.js 提供；所有特殊武器伤害随「强化」等比例提升
+// hit(e, dmg) 由 game.js 提供；所有特殊武器伤害随「奶酪能量」等比例提升
 export function updateWeapons(g, dt, hit) {
   const p = g.player, w = g.weapons, s = p.skills;
-  const mult = p.damage / 10;
+  const mult = p.damage / 12;
   const scratch = [];
 
-  // 环绕光刃
+  // 环状多发射口齐射
+  const rLvl = s.ring || 0;
+  w.ringPorts.length = 0;
+  if (w.ringFlash > 0) w.ringFlash = Math.max(0, w.ringFlash - dt);
+  if (rLvl > 0) {
+    const count = ringCount(rLvl);
+    w.ringAngle += 1.4 * dt;
+    for (let i = 0; i < count; i++) {
+      const a = w.ringAngle + (i * Math.PI * 2) / count;
+      w.ringPorts.push({
+        x: p.x + Math.cos(a) * RING.radius,
+        y: p.y + Math.sin(a) * RING.radius,
+        a,
+      });
+    }
+    w.ringTimer -= dt;
+    if (w.ringTimer <= 0) {
+      w.ringTimer = ringInterval(rLvl);
+      w.ringFlash = 0.16;
+      fireRing(p, count, w.ringAngle, RING.dmg * mult, g.bullets, RING.radius);
+      g.events.push({ type: 'ring', x: p.x, y: p.y });
+    }
+  }
+
+  // 旋转饼干
   const n = s.orbit || 0;
   w.orbitAngle += ORBIT.speed * dt;
   w.blades.length = 0;
@@ -55,7 +88,7 @@ export function updateWeapons(g, dt, hit) {
     }
   }
 
-  // 闪电链
+  // 冬日静电
   const c = s.chain || 0;
   if (c > 0) {
     w.chainTimer -= dt;
@@ -73,7 +106,7 @@ export function updateWeapons(g, dt, hit) {
     }
   }
 
-  // 激光
+  // 彩虹冲击
   const L = s.laser || 0;
   if (L > 0) {
     w.laserTimer -= dt;

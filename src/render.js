@@ -145,12 +145,41 @@ export function render(ctx, g, fx, joy, view) {
     ctx.restore();
   }
 
-  // 瓜子子弹（批量路径）
+  // 环状多发射口（学了「环状瓜子炮」后绕身旋转的红金小炮口环）
+  const ports = g.weapons.ringPorts;
+  if (ports && ports.length && g.phase !== 'menu') {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(230, 57, 70, 0.32)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const glow = g.weapons.ringFlash > 0;
+    for (const pt of ports) {
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(pt.a);
+      ctx.fillStyle = glow ? '#fff3bf' : '#ffd43b';
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(6.5, 0); ctx.lineTo(-3.5, -4); ctx.lineTo(-3.5, 4);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // 瓜子子弹（普通瓜子 + 环状齐射金色瓜子）
   const bullets = g.bullets.active;
   if (bullets.length) {
     ctx.fillStyle = COLORS.seed;
     ctx.beginPath();
     for (const b of bullets) {
+      if (b.ring) continue;
       const a = Math.atan2(b.vy, b.vx);
       const ca = Math.cos(a), sa = Math.sin(a);
       ctx.moveTo(b.x + ca * 6.5, b.y + sa * 6.5);
@@ -161,11 +190,27 @@ export function render(ctx, g, fx, joy, view) {
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     for (const b of bullets) {
+      if (b.ring) continue;
       const a = Math.atan2(b.vy, b.vx);
       const ca = Math.cos(a), sa = Math.sin(a);
       ctx.moveTo(b.x - ca * 3.6, b.y - sa * 3.6);
       ctx.lineTo(b.x + ca * 3.6, b.y + sa * 3.6);
     }
+    ctx.stroke();
+
+    // 金色环状瓜子
+    ctx.fillStyle = '#ffd43b';
+    ctx.strokeStyle = '#e63946';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (const b of bullets) {
+      if (!b.ring) continue;
+      const a = Math.atan2(b.vy, b.vx);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      ctx.moveTo(b.x + ca * 7.5, b.y + sa * 7.5);
+      ctx.ellipse(b.x, b.y, 7.5, 4, a, 0, Math.PI * 2);
+    }
+    ctx.fill();
     ctx.stroke();
   }
 

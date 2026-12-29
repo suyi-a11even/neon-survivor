@@ -4,17 +4,17 @@ import { ENEMY_TYPES, createEnemy, splitChildren, hpScale } from '../src/enemies
 import { findNearest } from '../src/bullets.js';
 import { mulberry32 } from '../src/math.js';
 
-test('enemy type stats match spec', () => {
+test('enemy type stats match rebalanced values', () => {
   assert.deepEqual(
     { hp: ENEMY_TYPES.tri.hp, speed: ENEMY_TYPES.tri.speed, dmg: ENEMY_TYPES.tri.dmg, r: ENEMY_TYPES.tri.r, xp: ENEMY_TYPES.tri.xp },
-    { hp: 8, speed: 120, dmg: 10, r: 10, xp: 1 });
-  assert.equal(ENEMY_TYPES.sq.hp, 30);
+    { hp: 8, speed: 92, dmg: 8, r: 10, xp: 1 });
+  assert.equal(ENEMY_TYPES.sq.hp, 22);
   assert.equal(ENEMY_TYPES.hex.splitCount, 2);
 });
 
-test('enemy hp scales with time 1 + t/120', () => {
-  assert.equal(hpScale(120), 2);
-  assert.equal(createEnemy('tri', 0, 0, 120).hp, 16);
+test('enemy hp scales with time 1 + t/180', () => {
+  assert.equal(hpScale(180), 2);
+  assert.equal(createEnemy('tri', 0, 0, 180).hp, 16);
 });
 
 test('hexagon splits into 2 triangles; triangle does not split', () => {

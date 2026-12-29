@@ -5,14 +5,24 @@ import { xpToNext } from '../src/gems.js';
 import { createPlayer } from '../src/player.js';
 import { mulberry32 } from '../src/math.js';
 
-test('xpToNext(level) = floor(5 * level^1.3)', () => {
-  assert.equal(xpToNext(1), 5);
-  assert.equal(xpToNext(10), Math.floor(5 * 10 ** 1.3));
+test('xpToNext(level) = floor(4 * level^1.25)', () => {
+  assert.equal(xpToNext(1), 4);
+  assert.equal(xpToNext(10), Math.floor(4 * 10 ** 1.25));
 });
 
-test('there are 11 skills with spec max levels', () => {
+test('there are 12 skills including ring emitter with expected max levels', () => {
   const max = Object.fromEntries(SKILLS.map((s) => [s.id, s.max]));
-  assert.deepEqual(max, { multishot: 5, rapid: 5, power: 5, pierce: 3, orbit: 5, chain: 5, laser: 5, swift: 3, magnet: 3, regen: 3, vital: 3 });
+  assert.deepEqual(max, { ring: 5, multishot: 5, rapid: 5, power: 5, pierce: 3, orbit: 5, chain: 5, laser: 5, swift: 3, magnet: 3, regen: 3, vital: 3 });
+});
+
+test('rollChoices guarantees at least 2 offense skills when available', () => {
+  const rng = mulberry32(42);
+  const offenseIds = new Set(SKILLS.filter((s) => s.kind === 'offense').map((s) => s.id));
+  for (let i = 0; i < 80; i++) {
+    const c = rollChoices({}, rng, 3);
+    const offCount = c.filter((id) => offenseIds.has(id)).length;
+    assert.ok(offCount >= 2, `expected >=2 offense skills, got ${c}`);
+  }
 });
 
 test('rollChoices returns 3 distinct non-maxed ids', () => {
@@ -40,7 +50,7 @@ test('rollChoices returns heal when everything is maxed', () => {
 test('applySkill rapid multiplies cooldown by 0.88', () => {
   const p = createPlayer();
   applySkill(p, 'rapid');
-  assert.ok(Math.abs(p.fireCooldown - 0.44) < 1e-9);
+  assert.ok(Math.abs(p.fireCooldown - 0.38 * 0.88) < 1e-9);
   assert.equal(p.skills.rapid, 1);
 });
 
@@ -60,14 +70,14 @@ test('applySkill heal restores 30 hp capped and is not recorded', () => {
   assert.equal(p.skills.heal, undefined);
 });
 
-test('stat skills apply spec effects', () => {
+test('stat skills apply expected effects', () => {
   const p = createPlayer();
   applySkill(p, 'multishot'); applySkill(p, 'power'); applySkill(p, 'pierce');
   applySkill(p, 'swift'); applySkill(p, 'magnet'); applySkill(p, 'regen');
   assert.equal(p.projectiles, 2);
-  assert.equal(p.damage, 12.5);
+  assert.equal(p.damage, 15);
   assert.equal(p.pierce, 1);
   assert.ok(Math.abs(p.speed - 220) < 1e-9);
-  assert.ok(Math.abs(p.magnet - 78) < 1e-9);
+  assert.ok(Math.abs(p.magnet - 105 * 1.3) < 1e-9);
   assert.equal(p.regen, 0.5);
 });

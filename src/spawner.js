@@ -1,7 +1,7 @@
-export const spawnIntervalAt = (t) => Math.max(0.12, +(0.9 - t * 0.0026).toFixed(4));
+export const spawnIntervalAt = (t) => Math.max(0.38, +(1.05 - t * 0.0022).toFixed(4));
 
-// 每次刷怪的数量（后期成群出现）
-export const spawnCountAt = (t) => 1 + Math.floor(t / 75);
+// 每次刷怪的数量（保持清爽节奏，不密集堆叠）
+export const spawnCountAt = (t) => 1 + Math.floor(t / 120);
 
 const WEIGHTS = { tri: 5, sq: 2, hex: 2 };
 

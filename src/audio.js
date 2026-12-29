@@ -85,6 +85,10 @@ export class Sound {
       case 'zap':
         this._tone('triangle', 1300, 480, 0.09, 0.055);
         break;
+      case 'ring':
+        this._tone('sine', 860, 1280, 0.09, 0.055);
+        this._tone('triangle', 520, 780, 0.08, 0.04, 0.03);
+        break;
       case 'laser':
         this._tone('sine', 640, 1280, 0.2, 0.075);
         this._tone('triangle', 320, 640, 0.2, 0.055);

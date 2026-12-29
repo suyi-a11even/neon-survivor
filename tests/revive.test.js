@@ -100,5 +100,5 @@ test('hit and kill events carry position and damage for damage numbers', () => {
   const hit = g.events.find((e) => e.type === 'hit');
   assert.ok(hit);
   assert.equal(typeof hit.x, 'number');
-  assert.equal(hit.dmg, 10);
+  assert.equal(hit.dmg, 12);
 });

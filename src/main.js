@@ -226,6 +226,10 @@ function consumeEvents() {
         view.shake = 0.2;
         sound.play('boss');
         break;
+      case 'ring':
+        fx.rings.add(ev.x, ev.y, '#ffd43b', 56, 0.26, 4);
+        sound.play('ring');
+        break;
       case 'levelup':
         if (game.phase !== 'levelup') break;
         joy.reset();

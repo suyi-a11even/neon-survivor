@@ -1,11 +1,11 @@
 {
-  "name": "鼠鼠求生记 · 冬日萌系割草",
-  "short_name": "鼠鼠求生记",
+  "name": "锦衣鼠鼠大作战 · 喜庆萌系割草",
+  "short_name": "锦衣鼠鼠",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#dde9f5",
-  "theme_color": "#dde9f5",
+  "background_color": "#fde8d2",
+  "theme_color": "#e63946",
   "icons": [
     { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" }

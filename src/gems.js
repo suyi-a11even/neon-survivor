@@ -1,6 +1,6 @@
-export const xpToNext = (level) => Math.floor(5 * level ** 1.3);
+export const xpToNext = (level) => Math.floor(4 * level ** 1.25);
 
-const PULL_SPEED = 460;
+const PULL_SPEED = 560;
 
 export function newGem() {
   return { x: 0, y: 0, r: 4, value: 1, pulled: false, t: 0 };

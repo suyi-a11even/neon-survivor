@@ -51,66 +51,85 @@ function crown(c, cx, top, w = 40) {
   circle(c, cx, b - h * 0.32, w * 0.08, '#ff6b6b', true, 2);
 }
 
-// 原创主角：穿羽绒服的灰色小老鼠（正面）
+// 原创主角：锦衣墨镜金毛帅鼠（非灰色！暖金毛 + 国潮红金唐装 + 酷炫反光墨镜 + 红飘带）
 export function drawMouse(c, opts = {}) {
   c.lineJoin = 'round';
   c.lineCap = 'round';
-  // 尾巴
+  // 飘逸红金披风/头带尾
+  c.beginPath();
+  c.moveTo(92, 62);
+  c.quadraticCurveTo(120, 52, 122, 74);
+  c.quadraticCurveTo(110, 74, 96, 82);
+  c.closePath();
+  c.fillStyle = '#e63946'; c.fill();
+  c.lineWidth = 3.6; c.strokeStyle = OUT; c.stroke();
+  // 金色尾巴
   c.beginPath();
   c.moveTo(96, 102);
-  c.bezierCurveTo(124, 106, 126, 78, 112, 70);
+  c.bezierCurveTo(122, 106, 124, 82, 110, 76);
   c.lineWidth = 7; c.strokeStyle = OUT; c.stroke();
-  c.lineWidth = 3.5; c.strokeStyle = '#e8a5b4'; c.stroke();
-  // 脚
-  ellipse(c, 50, 116, 11, 6.5, '#b4b4be');
-  ellipse(c, 78, 116, 11, 6.5, '#b4b4be');
-  // 羽绒服身体
+  c.lineWidth = 3.5; c.strokeStyle = '#f4b95a'; c.stroke();
+  // 小靴子
+  ellipse(c, 50, 116, 11, 6.5, '#3b2f2f');
+  ellipse(c, 78, 116, 11, 6.5, '#3b2f2f');
+  // 国潮大红金边夹克身体
   roundRect(c, 26, 62, 76, 54, 24);
-  c.fillStyle = '#8f949e'; c.fill();
+  c.fillStyle = '#e63946'; c.fill();
   c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  // 金色领口与下摆镶边
   c.save();
   roundRect(c, 26, 62, 76, 54, 24);
   c.clip();
-  c.lineWidth = 2.6; c.strokeStyle = 'rgba(43,43,58,0.55)';
-  c.beginPath();
-  c.moveTo(24, 80); c.quadraticCurveTo(64, 88, 104, 80);
-  c.moveTo(24, 98); c.quadraticCurveTo(64, 106, 104, 98);
-  c.stroke();
-  c.fillStyle = 'rgba(255,255,255,0.28)';
-  ellipse(c, 44, 73, 11, 4.5, 'rgba(255,255,255,0.28)', false);
-  ellipse(c, 44, 90, 9, 3.5, 'rgba(255,255,255,0.2)', false);
+  c.fillStyle = '#ffd43b';
+  c.fillRect(24, 105, 80, 11);
+  // 中缝与金色盘扣
+  line(c, 64, 66, 64, 114, 3.2, '#ffd43b');
+  for (const ky of [78, 90, 100]) {
+    line(c, 57, ky, 71, ky, 3, '#ffd43b');
+    circle(c, 64, ky, 2.5, '#fff3bf', false);
+  }
   c.restore();
-  line(c, 64, 66, 64, 114, 2.6, 'rgba(43,43,58,0.7)');
-  // 袖子（小手）
-  ellipse(c, 25, 92, 9, 12, '#8f949e');
-  ellipse(c, 103, 92, 9, 12, '#8f949e');
-  // 耳朵
-  circle(c, 36, 24, 17, '#a6a6b0');
-  circle(c, 36, 24, 9, '#f6b6c6', false);
-  circle(c, 92, 24, 17, '#a6a6b0');
-  circle(c, 92, 24, 9, '#f6b6c6', false);
-  // 头
-  ellipse(c, 64, 46, 37, 30, '#b9b9c3');
+  roundRect(c, 26, 62, 76, 54, 24);
+  c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  // 红袖子 + 金袖口
+  ellipse(c, 25, 90, 9.5, 13, '#e63946');
+  ellipse(c, 103, 90, 9.5, 13, '#e63946');
+  ellipse(c, 25, 100, 8, 4.5, '#ffd43b', true, 2.4);
+  ellipse(c, 103, 100, 8, 4.5, '#ffd43b', true, 2.4);
+  // 暖金圆耳朵
+  circle(c, 35, 24, 17, '#f2c46d');
+  circle(c, 35, 24, 9, '#ff9eb5', false);
+  circle(c, 93, 24, 17, '#f2c46d');
+  circle(c, 93, 24, 9, '#ff9eb5', false);
+  // 暖奶油金毛头
+  ellipse(c, 64, 46, 37, 30, '#f9d792');
+  // 额前帅气翘毛
+  poly(c, [58, 17, 65, 6, 70, 18, 76, 10, 74, 20], '#f2c46d', true, 3);
   // 腮红
-  ellipse(c, 42, 56, 7, 4, 'rgba(255,140,160,0.5)', false);
-  ellipse(c, 86, 56, 7, 4, 'rgba(255,140,160,0.5)', false);
-  // 眼睛
-  circle(c, 52, 44, 6.5, OUT, false);
-  circle(c, 76, 44, 6.5, OUT, false);
-  circle(c, 49.8, 41.8, 2.4, '#fff', false);
-  circle(c, 73.8, 41.8, 2.4, '#fff', false);
-  // 鼻子和嘴
-  ellipse(c, 64, 53, 4.6, 3.3, '#f28aa3', true, 1.6);
+  ellipse(c, 38, 56, 6.5, 3.8, 'rgba(255,110,120,0.45)', false);
+  ellipse(c, 90, 56, 6.5, 3.8, 'rgba(255,110,120,0.45)', false);
+  // 炫酷反光墨镜
+  line(c, 28, 42, 100, 42, 4, OUT);
+  roundRect(c, 36, 35, 25, 16, 6);
+  c.fillStyle = '#1b1d2a'; c.fill();
+  c.lineWidth = 3; c.strokeStyle = '#ffd43b'; c.stroke();
+  roundRect(c, 67, 35, 25, 16, 6);
+  c.fillStyle = '#1b1d2a'; c.fill();
+  c.lineWidth = 3; c.strokeStyle = '#ffd43b'; c.stroke();
+  // 墨镜斜反光
+  line(c, 42, 47, 50, 38, 2.8, 'rgba(255,255,255,0.85)');
+  line(c, 73, 47, 81, 38, 2.8, 'rgba(255,255,255,0.85)');
+  // 鼻子与自信帅笑
+  ellipse(c, 64, 54, 4.4, 3.2, '#e63946', true, 1.6);
   c.beginPath();
-  c.moveTo(58, 58); c.quadraticCurveTo(61, 62.5, 64, 58);
-  c.quadraticCurveTo(67, 62.5, 70, 58);
-  c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
+  c.moveTo(57, 60); c.quadraticCurveTo(64, 65, 73, 58);
+  c.lineWidth = 2.4; c.strokeStyle = OUT; c.stroke();
   // 胡须
-  line(c, 40, 52, 24, 48, 1.6);
-  line(c, 40, 56, 23, 57, 1.6);
-  line(c, 88, 52, 104, 48, 1.6);
-  line(c, 88, 56, 105, 57, 1.6);
-  if (opts.crown) crown(c, 64, 2, 34);
+  line(c, 38, 54, 22, 50, 1.8);
+  line(c, 38, 58, 22, 59, 1.8);
+  line(c, 90, 54, 106, 50, 1.8);
+  line(c, 90, 58, 106, 59, 1.8);
+  if (opts.crown) crown(c, 64, 1, 34);
 }
 
 // 猫咪敌人（正面 Q 版）
@@ -246,55 +265,65 @@ function drawYarn(c) {
   c.lineWidth = 6; c.strokeStyle = OUT; c.stroke();
 }
 
+// 喜庆发财金橘树
 function drawTree(c) {
   c.lineJoin = 'round';
-  roundRect(c, 56, 98, 16, 24, 4);
-  c.fillStyle = '#8d5b3e'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
-  poly(c, [64, 50, 12, 106, 116, 106], '#2f9e6a');
-  poly(c, [64, 28, 22, 78, 106, 78], '#37b27a');
-  poly(c, [64, 6, 32, 50, 96, 50], '#40c085');
-  poly(c, [64, 6, 50, 26, 58, 22, 64, 28, 70, 22, 78, 26], '#ffffff', false);
-  poly(c, [44, 64, 64, 34, 84, 64, 76, 60, 70, 66, 64, 58, 58, 66, 52, 60], 'rgba(255,255,255,0.92)', false);
-  circle(c, 46, 92, 4, '#ff6b6b', false);
-  circle(c, 82, 88, 4, '#ffd43b', false);
-  circle(c, 62, 70, 3.5, '#4dabf7', false);
+  // 大红花盆 + 金边
+  poly(c, [44, 94, 84, 94, 78, 120, 50, 120], '#e63946');
+  roundRect(c, 40, 88, 48, 9, 4);
+  c.fillStyle = '#ffd43b'; c.fill(); c.lineWidth = 3.5; c.strokeStyle = OUT; c.stroke();
+  // 树冠
+  circle(c, 44, 62, 26, '#2f9e6a');
+  circle(c, 84, 62, 26, '#2f9e6a');
+  circle(c, 64, 40, 30, '#37b27a');
+  // 挂满金橘 & 小红包
+  for (const [x, y] of [[44, 54], [78, 48], [62, 30], [52, 74], [82, 72]]) {
+    circle(c, x, y, 7, '#ff922b', true, 2.5);
+    circle(c, x - 2, y - 2, 2, '#fff3bf', false);
+  }
+  roundRect(c, 62, 54, 12, 16, 2);
+  c.fillStyle = '#e63946'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = OUT; c.stroke();
+  line(c, 62, 60, 74, 60, 2, '#ffd43b');
 }
 
+// 喜庆大红灯笼柱
 function drawSnowman(c) {
-  circle(c, 64, 94, 28, '#ffffff');
-  circle(c, 64, 52, 21, '#ffffff');
-  roundRect(c, 50, 18, 28, 18, 3);
-  c.fillStyle = '#343a40'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
-  roundRect(c, 42, 34, 44, 6, 3);
-  c.fill(); c.stroke();
-  circle(c, 57, 49, 3, OUT, false);
-  circle(c, 71, 49, 3, OUT, false);
-  poly(c, [64, 55, 64, 61, 82, 59], '#ff922b', true, 2);
-  roundRect(c, 44, 68, 40, 9, 4);
-  c.fillStyle = '#ff6b6b'; c.fill(); c.stroke();
-  roundRect(c, 70, 72, 9, 20, 4);
-  c.fill(); c.stroke();
-  circle(c, 64, 88, 3, OUT, false);
-  circle(c, 64, 100, 3, OUT, false);
+  // 灯笼杆
+  roundRect(c, 60, 12, 8, 108, 3);
+  c.fillStyle = '#8d5b3e'; c.fill(); c.lineWidth = 3.5; c.strokeStyle = OUT; c.stroke();
+  // 红灯笼主体
+  ellipse(c, 64, 58, 34, 28, '#e63946');
+  c.lineWidth = 2.6; c.strokeStyle = '#ffd43b';
+  c.beginPath(); c.ellipse(64, 58, 18, 27, 0, 0, Math.PI * 2); c.stroke();
+  // 金色灯笼上下盖 + 流苏
+  roundRect(c, 48, 27, 32, 9, 4);
+  c.fillStyle = '#ffd43b'; c.fill(); c.lineWidth = 3.5; c.strokeStyle = OUT; c.stroke();
+  roundRect(c, 48, 82, 32, 9, 4);
+  c.fillStyle = '#ffd43b'; c.fill(); c.stroke();
+  line(c, 64, 91, 64, 112, 5, '#ff922b');
+  // 菱形金福贴
+  poly(c, [64, 44, 76, 58, 64, 72, 52, 58], '#ffd43b', true, 2.5);
 }
 
+// 喜庆金元宝祥云垫
 function drawMound(c) {
-  ellipse(c, 64, 86, 54, 22, '#ffffff', false);
-  c.lineWidth = 3; c.strokeStyle = '#b8cde3';
-  c.beginPath(); c.ellipse(64, 86, 54, 22, 0, 0.15, Math.PI - 0.15); c.stroke();
-  ellipse(c, 46, 78, 14, 5, '#f3f8ff', false);
+  ellipse(c, 64, 92, 46, 16, '#ffd6c9', true, 3);
+  // 金元宝
+  poly(c, [30, 82, 42, 96, 86, 96, 98, 82, 84, 76, 44, 76], '#ffd43b', true, 4);
+  ellipse(c, 64, 76, 18, 11, '#ffe066', true, 3.5);
 }
 
+// 喜庆大红包礼盒
 function drawGift(c) {
-  roundRect(c, 30, 54, 68, 58, 6);
-  c.fillStyle = '#ff6b6b'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
-  roundRect(c, 24, 40, 80, 18, 5);
-  c.fillStyle = '#ff8787'; c.fill(); c.stroke();
+  roundRect(c, 30, 52, 68, 60, 8);
+  c.fillStyle = '#e63946'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  roundRect(c, 24, 38, 80, 18, 6);
+  c.fillStyle = '#ff5964'; c.fill(); c.stroke();
   c.fillStyle = '#ffd43b';
-  c.fillRect(58, 40, 12, 72);
-  c.strokeRect(58, 40, 12, 72);
-  ellipse(c, 52, 32, 13, 9, '#ffd43b');
-  ellipse(c, 76, 32, 13, 9, '#ffd43b');
+  c.fillRect(58, 38, 12, 74);
+  c.strokeRect(58, 38, 12, 74);
+  ellipse(c, 52, 30, 13, 9, '#ffd43b');
+  ellipse(c, 76, 30, 13, 9, '#ffd43b');
 }
 
 let cache = null;
@@ -321,35 +350,33 @@ export function getSprites() {
   return cache;
 }
 
-// 512px 地面贴图，代表 256 世界单位
+// 512px 喜庆新春暖杏红金广场贴图，代表 256 世界单位
 export function getGroundTile() {
   const cv = makeCanvas(512);
   const c = cv.getContext('2d');
   c.scale(2, 2);
-  c.fillStyle = '#dde9f5';
+  c.fillStyle = '#fde8d2';
   c.fillRect(0, 0, 256, 256);
+  // 淡红金菱形喜庆花砖暗纹
+  c.strokeStyle = 'rgba(230, 57, 70, 0.10)';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(0, 128); c.lineTo(128, 0); c.lineTo(256, 128); c.lineTo(128, 256); c.closePath();
+  c.moveTo(128, 0); c.lineTo(128, 256);
+  c.moveTo(0, 128); c.lineTo(256, 128);
+  c.stroke();
+  // 中央淡金铜钱祥纹
+  c.strokeStyle = 'rgba(245, 159, 0, 0.16)';
+  c.lineWidth = 2;
+  c.beginPath(); c.arc(128, 128, 22, 0, Math.PI * 2); c.stroke();
+  c.strokeRect(121, 121, 14, 14);
+  // 撒落喜庆彩点与金星
   const r = mulberry32(2026);
-  for (let i = 0; i < 14; i++) {
-    c.fillStyle = 'rgba(255,255,255,0.55)';
+  for (let i = 0; i < 42; i++) {
+    c.fillStyle = i % 3 === 0 ? 'rgba(230, 57, 70, 0.16)' : (i % 3 === 1 ? 'rgba(255, 196, 0, 0.25)' : 'rgba(255, 255, 255, 0.55)');
     c.beginPath();
-    c.ellipse(r() * 256, r() * 256, 14 + r() * 30, 6 + r() * 12, 0, 0, Math.PI * 2);
+    c.arc(r() * 256, r() * 256, 1.4 + r() * 2.4, 0, Math.PI * 2);
     c.fill();
-  }
-  for (let i = 0; i < 70; i++) {
-    c.fillStyle = r() < 0.5 ? 'rgba(160,185,215,0.45)' : 'rgba(255,255,255,0.9)';
-    c.beginPath();
-    c.arc(r() * 256, r() * 256, 0.8 + r() * 1.6, 0, Math.PI * 2);
-    c.fill();
-  }
-  // 小脚印
-  c.fillStyle = 'rgba(150,175,205,0.35)';
-  for (let i = 0; i < 4; i++) {
-    const x = 30 + r() * 190, y = 30 + r() * 190;
-    for (let k = 0; k < 3; k++) {
-      c.beginPath();
-      c.ellipse(x + k * 12, y + (k % 2) * 8, 3, 4, 0, 0, Math.PI * 2);
-      c.fill();
-    }
   }
   return cv;
 }

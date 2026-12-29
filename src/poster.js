@@ -11,16 +11,16 @@ export function makePoster(res) {
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
 
-  // 冬日暖蓝雪地渐变背景
+  // 喜庆新春红金渐变背景
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#cfe4fa');
-  bg.addColorStop(0.55, '#e8f3fc');
-  bg.addColorStop(1, '#fff6e8');
+  bg.addColorStop(0, '#c92a2a');
+  bg.addColorStop(0.55, '#e63946');
+  bg.addColorStop(1, '#ff922b');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // 飘雪圆点装饰
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  // 飘落金彩屑装饰
+  ctx.fillStyle = 'rgba(255, 224, 102, 0.72)';
   for (let i = 0; i < 65; i++) {
     const x = ((i * 173) % 1020) + 30;
     const y = ((i * 293) % 1840) + 40;
@@ -42,10 +42,10 @@ export function makePoster(res) {
 
   // 顶部标题（厚描边贴纸字）
   ctx.textAlign = 'center';
-  stickerText(ctx, '鼠鼠求生记', W / 2, 195, 102, '#ff9f43', 18);
+  stickerText(ctx, '锦衣鼠鼠大作战', W / 2, 195, 92, '#e63946', 18);
   ctx.font = `800 34px ${FONT}`;
-  ctx.fillStyle = '#6c7a89';
-  ctx.fillText('❄️ 冬日羽绒鼠 vs 喵星军团 ❄️', W / 2, 260);
+  ctx.fillStyle = '#b02a37';
+  ctx.fillText('🏮 墨镜金鼠 · 新春喜庆割草 🏮', W / 2, 260);
 
   // 绘制原创穿羽绒服的小老鼠插画（通关戴皇冠）
   ctx.save();

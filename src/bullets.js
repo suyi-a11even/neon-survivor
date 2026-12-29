@@ -3,7 +3,7 @@ export const BULLET_LIFE = 1.2;
 export const SPREAD = (10 * Math.PI) / 180;
 
 export function newBullet() {
-  return { x: 0, y: 0, vx: 0, vy: 0, r: 4, dmg: 0, pierce: 0, life: 0, hits: new Set() };
+  return { x: 0, y: 0, vx: 0, vy: 0, r: 4, dmg: 0, pierce: 0, life: 0, ring: false, hits: new Set() };
 }
 
 export function newEnemyBullet() {
@@ -37,6 +37,29 @@ export function fireVolley(player, target, pool) {
     b.dmg = player.damage;
     b.pierce = player.pierce;
     b.life = BULLET_LIFE;
+    b.ring = false;
+    b.hits.clear();
+    fired++;
+  }
+  return fired;
+}
+
+// 环状多发射口齐射：向四周均匀发射 count 颗带穿透的金色瓜子
+export function fireRing(player, count, angleOffset, dmg, pool, radius = 22) {
+  let fired = 0;
+  for (let i = 0; i < count; i++) {
+    const b = pool.get();
+    if (!b) break;
+    const a = angleOffset + (i * Math.PI * 2) / count;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    b.x = player.x + ca * radius;
+    b.y = player.y + sa * radius;
+    b.vx = ca * (BULLET_SPEED * 0.9);
+    b.vy = sa * (BULLET_SPEED * 0.9);
+    b.dmg = dmg;
+    b.pierce = 1 + player.pierce;
+    b.life = BULLET_LIFE * 0.9;
+    b.ring = true;
     b.hits.clear();
     fired++;
   }

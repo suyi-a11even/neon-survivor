@@ -2,17 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPlayer, updatePlayer, damagePlayer } from '../src/player.js';
 
-test('createPlayer has spec base stats', () => {
+test('createPlayer has rebalanced base stats', () => {
   const p = createPlayer();
   assert.equal(p.hp, 100);
   assert.equal(p.maxHp, 100);
   assert.equal(p.speed, 200);
   assert.equal(p.r, 12);
-  assert.equal(p.fireCooldown, 0.5);
+  assert.equal(p.fireCooldown, 0.38);
   assert.equal(p.projectiles, 1);
-  assert.equal(p.damage, 10);
+  assert.equal(p.damage, 12);
   assert.equal(p.pierce, 0);
-  assert.equal(p.magnet, 60);
+  assert.equal(p.magnet, 105);
 });
 
 test('updatePlayer moves by speed*dt along joystick vector', () => {

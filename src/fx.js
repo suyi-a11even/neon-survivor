@@ -67,8 +67,10 @@ export class FloatTexts {
   }
 }
 
+const CONFETTI_COLORS = ['#ffd43b', '#ff6b6b', '#ff922b', '#ffccd5', '#fff3bf'];
+
 export class Snow {
-  constructor(n = 55) {
+  constructor(n = 48) {
     this.n = n;
     this.flakes = [];
   }
@@ -77,29 +79,34 @@ export class Snow {
     while (this.flakes.length < this.n) {
       this.flakes.push({
         x: Math.random() * w, y: Math.random() * h,
-        r: 1 + Math.random() * 2.6,
-        vy: 18 + Math.random() * 38,
+        r: 2 + Math.random() * 2.8,
+        vy: 18 + Math.random() * 34,
         ph: Math.random() * 6.28,
+        col: CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0],
       });
     }
     for (const f of this.flakes) {
-      f.ph += dt * 1.5;
+      f.ph += dt * 1.8;
       f.y += f.vy * dt;
-      f.x += Math.sin(f.ph) * 14 * dt;
-      if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
-      if (f.x < -6) f.x = w + 6;
-      else if (f.x > w + 6) f.x = -6;
+      f.x += Math.sin(f.ph) * 16 * dt;
+      if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+      if (f.x < -8) f.x = w + 8;
+      else if (f.x > w + 8) f.x = -8;
     }
   }
 
   draw(ctx) {
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.beginPath();
+    ctx.save();
     for (const f of this.flakes) {
-      ctx.moveTo(f.x + f.r, f.y);
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = f.col;
+      ctx.globalAlpha = 0.78;
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.ph);
+      ctx.fillRect(-f.r, -f.r * 0.55, f.r * 2, f.r * 1.1);
+      ctx.restore();
     }
-    ctx.fill();
+    ctx.restore();
   }
 }
 

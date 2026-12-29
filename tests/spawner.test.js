@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { spawnIntervalAt, spawnCountAt, pickEnemyType, spawnPositionAround, Spawner } from '../src/spawner.js';
 import { mulberry32 } from '../src/math.js';
 
-test('spawn interval goes from 0.9s to 0.12s floor', () => {
-  assert.equal(spawnIntervalAt(0), 0.9);
-  assert.equal(spawnIntervalAt(300), 0.12);
-  assert.equal(spawnIntervalAt(1000), 0.12);
+test('spawn interval goes from 1.05s to 0.38s floor (anti-crowding)', () => {
+  assert.equal(spawnIntervalAt(0), 1.05);
+  assert.equal(spawnIntervalAt(300), 0.39);
+  assert.equal(spawnIntervalAt(1000), 0.38);
 });
 
 test('group size grows over time', () => {
