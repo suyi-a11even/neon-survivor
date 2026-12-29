@@ -1,5 +1,5 @@
 // 纯逻辑：不依赖 DOM，可在 Node 中测试。渲染/音效通过 g.events 消费。
-import { GAME_DURATION, BOSS_TIMES, MAX_ENEMIES } from './config.js';
+import { GAME_DURATION, BOSS_TIMES, MAX_ENEMIES, AD_EXTRA_PICKS } from './config.js';
 import { clampDt, mulberry32 } from './math.js';
 import { createPlayer, updatePlayer, damagePlayer } from './player.js';
 import { createEnemy, updateEnemy, separate, splitChildren } from './enemies.js';
@@ -34,6 +34,8 @@ export function createGame(seed = (Date.now() & 0x7fffffff)) {
     pendingLevels: 0,
     choices: [],
     bossesSpawned: 0,
+    revived: false,
+    adPicksLeft: AD_EXTRA_PICKS,
     events: [],
     weapons: createWeaponState(),
     view: { w: 400, h: 720 },
@@ -44,11 +46,11 @@ function hitEnemy(g, e, dmg) {
   if (e.dead) return;
   e.hp -= dmg;
   e.hitFlash = 0.08;
-  if (e.hp <= 0) killEnemy(g, e);
-  else g.events.push({ type: 'hit' });
+  if (e.hp <= 0) killEnemy(g, e, dmg);
+  else g.events.push({ type: 'hit', x: e.x, y: e.y, dmg });
 }
 
-function killEnemy(g, e) {
+function killEnemy(g, e, dmg = 0) {
   e.dead = true;
   g.kills++;
   if (e.type === 'boss') {
@@ -59,7 +61,7 @@ function killEnemy(g, e) {
   } else {
     dropGem(g.gems, e.x, e.y, e.xp);
   }
-  g.events.push({ type: 'kill', x: e.x, y: e.y, color: e.color, big: e.type === 'boss' });
+  g.events.push({ type: 'kill', x: e.x, y: e.y, color: e.color, big: e.type === 'boss', dmg, enemy: e.type });
   for (const k of splitChildren(e, g.time, g.rng)) {
     if (g.enemies.length + g.newEnemies.length < MAX_ENEMIES) g.newEnemies.push(k);
   }
@@ -75,6 +77,42 @@ function openLevelUp(g) {
   g.phase = 'levelup';
   g.choices = rollChoices(g.player.skills, g.rng, 3);
   g.events.push({ type: 'levelup' });
+}
+
+// 看广告复活：每局一次
+export const REVIVE_CLEAR_RADIUS = 180;
+
+export function revive(g) {
+  if (g.phase !== 'revive' || g.revived) return false;
+  const p = g.player;
+  g.revived = true;
+  p.alive = true;
+  p.hp = p.maxHp;
+  p.invuln = 2.5;
+  const r2 = REVIVE_CLEAR_RADIUS * REVIVE_CLEAR_RADIUS;
+  g.enemies = g.enemies.filter((e) => {
+    if (e.type === 'boss') return true;
+    const dx = e.x - p.x, dy = e.y - p.y;
+    return dx * dx + dy * dy > r2;
+  });
+  g.enemyBullets.clear();
+  g.phase = 'playing';
+  g.events.push({ type: 'revive', x: p.x, y: p.y });
+  return true;
+}
+
+export function giveUp(g) {
+  if (g.phase !== 'revive') return false;
+  endGame(g, false);
+  return true;
+}
+
+// 看广告：升级时额外再选一次，每局有限次数
+export function grantExtraPick(g) {
+  if (g.phase !== 'levelup' || g.adPicksLeft <= 0) return false;
+  g.adPicksLeft--;
+  g.pendingLevels++;
+  return true;
 }
 
 export function chooseSkill(g, id) {
@@ -200,6 +238,14 @@ export function step(g, dtRaw, input) {
     }
   }
 
-  if (!p.alive) { endGame(g, false); return; }
+  if (!p.alive) {
+    if (!g.revived) {
+      g.phase = 'revive';
+      g.events.push({ type: 'dead' });
+    } else {
+      endGame(g, false);
+    }
+    return;
+  }
   if (g.pendingLevels > 0) openLevelUp(g);
 }

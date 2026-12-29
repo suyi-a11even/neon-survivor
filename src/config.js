@@ -7,20 +7,19 @@ export const JOY_RADIUS = 60;                // 摇杆半径（CSS 像素）
 export const WORLD_SHORT_SIDE = 400;         // 屏幕短边 = 400 逻辑单位
 export const DT_MAX = 0.05;
 export const MAX_DPR = 2;
+export const AD_EXTRA_PICKS = 3;            // 每局可看广告额外选技能的次数
+// 抖音激励视频广告位 ID（移植抖音小游戏后填写）
+export const DOUYIN_AD_UNIT_ID = '';
 
 export const COLORS = {
-  bg: '#05010f',
-  grid: 'rgba(0, 240, 255, 0.07)',
-  gridMajor: 'rgba(255, 43, 214, 0.10)',
-  player: '#00f0ff',
-  bullet: '#fffb00',
-  enemyBullet: '#ff1744',
-  gem: '#39ff14',
-  gemBig: '#00e5ff',
-  orbit: '#00f0ff',
-  chain: '#b388ff',
-  laser: '#ff2bd6',
-  hp: '#ff2b6a',
-  xp: '#39ff14',
-  text: '#e8f7ff',
+  outline: '#2b2b3a',
+  ground: '#dde9f5',
+  seed: '#3b2f2f',
+  seedStripe: '#f1e3c8',
+  hp: '#ff6b6b',
+  xp: '#ffd43b',
+  text: '#2b2b3a',
+  accent: '#ff9f43',
 };
+
+export const RAINBOW = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#9775fa'];

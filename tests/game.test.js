@@ -16,8 +16,9 @@ test('surviving to 300s ends the game with a win', () => {
   assert.equal(g.time, 300);
 });
 
-test('dying ends the game without a win', () => {
+test('dying after the revive was used ends the game without a win', () => {
   const g = createGame(1);
+  g.revived = true;
   g.player.hp = 1;
   const e = createEnemy('sq', 0, 0, 0);
   g.enemies.push(e);
