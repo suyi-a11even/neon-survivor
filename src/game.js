@@ -15,12 +15,25 @@ import { createBoss, updateBossAttack, BOSS } from './boss.js';
 export const FIRE_RANGE = 420;
 
 export function createGame(seed = (Date.now() & 0x7fffffff), stage = 1) {
+  const player = createPlayer();
+  // 第 3 关（奇幻射击风大魔导师）：超强满配开局，火力与护盾直接拉满
+  if (stage === 3) {
+    player.damage = 22;
+    player.fireCooldown = 0.24;
+    player.projectiles = 3;
+    player.pierce = 1;
+    player.magnet = 130;
+    player.maxShield = 100;
+    player.shield = 60;
+    player.skills.ring = 2;
+    player.skills.chain = 2;
+  }
   return {
     stage,
     phase: 'playing',
     time: 0,
     win: false,
-    player: createPlayer(),
+    player,
     enemies: [],
     newEnemies: [],
     bullets: new Pool(newBullet, 600),
@@ -60,7 +73,8 @@ function killEnemy(g, e, dmg = 0) {
   e.dead = true;
   g.kills++;
   if (g.ultActive <= 0) {
-    g.ultCharge = Math.min(100, g.ultCharge + (e.type === 'boss' ? 35 : 3));
+    const gain = e.type === 'boss' ? 35 : (g.stage === 3 ? 5 : 3);
+    g.ultCharge = Math.min(100, g.ultCharge + gain);
   }
   if (e.type === 'boss') {
     for (let i = 0; i < BOSS.gemCount; i++) {
@@ -188,12 +202,16 @@ export function step(g, dtRaw, input) {
   const n = g.spawner.update(dt, g.time, g.enemies.length, MAX_ENEMIES);
   for (let i = 0; i < n; i++) {
     const pos = spawnPositionAround(p.x, p.y, g.view.w, g.view.h, g.rng);
-    g.enemies.push(createEnemy(pickEnemyType(g.time, g.rng), pos.x, pos.y, g.time));
+    const en = createEnemy(pickEnemyType(g.time, g.rng), pos.x, pos.y, g.time);
+    if (g.stage === 3) { en.hp *= 1.45; en.maxHp = en.hp; }
+    g.enemies.push(en);
   }
   while (g.bossesSpawned < BOSS_TIMES.length && g.time >= BOSS_TIMES[g.bossesSpawned]) {
     g.bossesSpawned++;
     const pos = spawnPositionAround(p.x, p.y, g.view.w, g.view.h, g.rng, 60);
-    g.enemies.push(createBoss(g.bossesSpawned, pos.x, pos.y));
+    const boss = createBoss(g.bossesSpawned, pos.x, pos.y);
+    if (g.stage === 3) { boss.hp *= 1.5; boss.maxHp = boss.hp; }
+    g.enemies.push(boss);
     g.events.push({ type: 'boss' });
   }
 

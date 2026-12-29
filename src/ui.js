@@ -1,6 +1,6 @@
 import { formatTime } from './format.js';
 import { skillInfo } from './skills.js';
-import { drawMouse, drawPoopHero } from './sprites.js';
+import { drawMouse, drawPoopHero, drawMageHero } from './sprites.js';
 import { AD_EXTRA_PICKS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -11,7 +11,8 @@ function paintHeroCanvas(canvas, stage = 1, crown = false) {
   c.clearRect(0, 0, canvas.width, canvas.height);
   c.save();
   c.scale(canvas.width / 128, canvas.height / 128);
-  if (stage === 2) drawPoopHero(c, { crown });
+  if (stage === 3) drawMageHero(c, { crown });
+  else if (stage === 2) drawPoopHero(c, { crown });
   else drawMouse(c, { crown });
   c.restore();
 }
@@ -26,6 +27,7 @@ export function createUI(handlers) {
     btnStart: $('btn-start'),
     tabS1: $('tab-s1'),
     tabS2: $('tab-s2'),
+    tabS3: $('tab-s3'),
     btnNextStage: $('btn-next-stage'),
     heroMouse: $('hero-mouse'),
     levelup: $('levelup'),
@@ -56,20 +58,27 @@ export function createUI(handlers) {
 
   function syncMenuStage(stage) {
     const s2 = stage === 2;
-    el.tabS1.classList.toggle('active', !s2);
+    const s3 = stage === 3;
+    el.tabS1.classList.toggle('active', stage === 1);
     el.tabS2.classList.toggle('active', s2);
+    el.tabS3.classList.toggle('active', s3);
     paintHeroCanvas(el.heroMouse, stage, false);
     paintHeroCanvas(el.adCanvas, stage, true);
-    el.heroTag.textContent = s2 ? '🦸 卫生间大便超人' : '😎 潮酷墨镜金鼠';
+    el.heroTag.textContent = s3 ? '🧙 满配星辰大魔导师 · 超强' : (s2 ? '🦸 卫生间大便超人' : '😎 潮酷墨镜金鼠');
     el.menuTitle.textContent = '别碰我！';
-    el.menuTitle.style.color = s2 ? '#1c7ed6' : '#e63946';
-    el.menuSub.textContent = s2 ? '🚽 第 2 关 · 大便超人躲卷纸 🫧' : '🏮 第 1 关 · 墨镜金鼠躲猫猫 🏮';
-    el.btnStart.textContent = s2 ? '开始第 2 关 💩' : '开始第 1 关 🚀';
-    el.bossBanner.textContent = s2 ? '👑 黄金马桶王来袭！小心泡泡 👑' : '👑 猫老大来袭！小心毛线球 👑';
+    el.menuTitle.style.color = s3 ? '#5f3dc4' : (s2 ? '#1c7ed6' : '#e63946');
+    el.menuSub.textContent = s3
+      ? '🔮 第 3 关 · 奇幻射击风满配法师无双 🔮'
+      : (s2 ? '🚽 第 2 关 · 大便超人躲卷纸 🫧' : '🏮 第 1 关 · 墨镜金鼠躲猫猫 🏮');
+    el.btnStart.textContent = s3 ? '开始第 3 关 🔮' : (s2 ? '开始第 2 关 💩' : '开始第 1 关 🚀');
+    el.bossBanner.textContent = s3
+      ? '👑 暗黑大魔王降临！奥术全开 👑'
+      : (s2 ? '👑 黄金马桶王来袭！小心泡泡 👑' : '👑 猫老大来袭！小心毛线球 👑');
   }
 
   el.tabS1.addEventListener('click', () => { syncMenuStage(1); handlers.onSelectStage(1); });
   el.tabS2.addEventListener('click', () => { syncMenuStage(2); handlers.onSelectStage(2); });
+  el.tabS3.addEventListener('click', () => { syncMenuStage(3); handlers.onSelectStage(3); });
   $('btn-start').addEventListener('click', handlers.onStart);
   $('btn-pause').addEventListener('click', handlers.onPause);
   el.btnUlt.addEventListener('click', handlers.onUlt);
@@ -228,12 +237,20 @@ export function createUI(handlers) {
       el.levelup.classList.remove('hidden');
     },
 
-    showResult(posterUrl, showNextStage = false) {
+    showResult(posterUrl, nextStage = 0) {
       clearTimeout(bannerTimer);
       el.bossBanner.classList.add('hidden');
       hideOverlays();
       el.poster.src = posterUrl;
-      el.btnNextStage.classList.toggle('hidden', !showNextStage);
+      if (nextStage === 2) {
+        el.btnNextStage.textContent = '🚀 进入第 2 关：大便超人！';
+        el.btnNextStage.classList.remove('hidden');
+      } else if (nextStage === 3) {
+        el.btnNextStage.textContent = '🔮 进入第 3 关：奇幻大魔导师！';
+        el.btnNextStage.classList.remove('hidden');
+      } else {
+        el.btnNextStage.classList.add('hidden');
+      }
       el.result.classList.remove('hidden');
       el.btnPause.classList.add('hidden');
       el.btnUlt.classList.add('hidden');

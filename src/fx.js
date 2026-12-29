@@ -100,7 +100,17 @@ export class Snow {
 
   draw(ctx) {
     ctx.save();
-    if (this.stage === 2) {
+    if (this.stage === 3) {
+      // 第三关：奇幻森林荧光魔法光尘
+      for (const f of this.flakes) {
+        const r = f.r * (1.1 + Math.sin(f.ph * 2) * 0.45);
+        ctx.globalAlpha = 0.4 + Math.abs(Math.sin(f.ph)) * 0.55;
+        ctx.fillStyle = f.ph % 2 < 1 ? '#66d9e8' : '#ffd43b';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (this.stage === 2) {
       // 第二关：漂浮七彩透明肥皂泡泡
       for (const f of this.flakes) {
         const r = f.r * 2.1;

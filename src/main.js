@@ -90,7 +90,10 @@ function startNewRun(stage = selectedStage) {
   ui.syncMenuStage(stage);
   ui.clearBossBanner();
   ui.showPlaying();
-  showBanner(stage === 2 ? '💩 大便超人出击！守卫卫生间！' : '😎 墨镜金鼠出击！撑过 5 分钟！', '#ffd43b', 1.6);
+  const banner = stage === 3
+    ? '🔮 大魔导师满配降临！横扫奇幻森林！'
+    : (stage === 2 ? '💩 大便超人出击！守卫卫生间！' : '😎 墨镜金鼠出击！撑过 5 分钟！');
+  showBanner(banner, '#ffd43b', 1.7);
 }
 
 function goMenu() {
@@ -135,7 +138,7 @@ function finishAndShowPoster() {
     best,
     isNewBest,
   });
-  ui.showResult(url, game.stage === 1);
+  ui.showResult(url, game.stage < 3 ? game.stage + 1 : 0);
 }
 
 const ui = createUI({
@@ -145,7 +148,7 @@ const ui = createUI({
     fx.snow.setStage(stage);
   },
   onStart: () => startNewRun(selectedStage),
-  onNextStage: () => startNewRun(2),
+  onNextStage: () => startNewRun(Math.min(3, game.stage + 1)),
   onMenu: goMenu,
   onPause: pauseRun,
   onResume: resumeRun,

@@ -485,10 +485,171 @@ function drawCleanerBottle(c) {
   c.fillStyle = '#ffffff'; c.fill();
 }
 
+// 第三关原创主角：奇幻射击风 Q 版星辰大魔导师（超大紫金尖顶巫师帽 + 魔法斗篷 + 发光魔力法杖）
+export function drawMageHero(c, opts = {}) {
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  // 发光魔法法杖（右侧斜握）
+  line(c, 98, 114, 110, 42, 7, OUT);
+  line(c, 98, 114, 110, 42, 3.8, '#b07d4f');
+  circle(c, 111, 36, 13, 'rgba(102, 217, 232, 0.35)', false);
+  poly(c, [111, 22, 121, 36, 111, 50, 101, 36], '#3bc9db', true, 3.2);
+  circle(c, 108, 33, 3, '#ffffff', false);
+  // 紫金魔法斗篷身体
+  poly(c, [30, 114, 40, 68, 88, 68, 98, 114], '#5f3dc4', true, 4.2);
+  poly(c, [54, 70, 74, 70, 78, 114, 50, 114], '#ffd43b', true, 3);
+  circle(c, 64, 78, 6.5, '#3bc9db', true, 2.5);
+  // 小靴子
+  ellipse(c, 48, 116, 10, 6, '#3b2f2f');
+  ellipse(c, 80, 116, 10, 6, '#3b2f2f');
+  // Q 版圆润小脸
+  ellipse(c, 64, 58, 28, 22, '#ffe3c2');
+  // 发光魔力大眼睛
+  circle(c, 53, 58, 6, '#1c7ed6', true, 2.2);
+  circle(c, 75, 58, 6, '#1c7ed6', true, 2.2);
+  circle(c, 51.5, 56, 2.3, '#ffffff', false);
+  circle(c, 73.5, 56, 2.3, '#ffffff', false);
+  // 自信小嘴
+  c.beginPath(); c.moveTo(59, 68); c.quadraticCurveTo(64, 72, 69, 68); c.lineWidth = 2.2; c.strokeStyle = OUT; c.stroke();
+  // 超大奇幻星辰紫蓝尖顶巫师帽
+  ellipse(c, 64, 42, 46, 12, '#4c6ef5', true, 4.2);
+  poly(c, [28, 40, 60, 4, 88, 16, 98, 40], '#5f3dc4', true, 4.2);
+  // 金色帽带 + 魔力星扣
+  c.beginPath(); c.moveTo(35, 36); c.quadraticCurveTo(64, 42, 93, 36); c.lineWidth = 7; c.strokeStyle = '#ffd43b'; c.stroke();
+  poly(c, [64, 24, 68, 32, 76, 33, 70, 39, 71, 47, 64, 43, 57, 47, 58, 39, 52, 33, 60, 32], '#fff3bf', true, 2.2);
+  if (opts.crown) crown(c, 64, 0, 30);
+}
+
+// 第三关奇幻怪物：魔力史莱姆 / 符文石像鬼 / 暗影邪眼 / 深渊暗黑大魔王 Boss
+function drawSlimeEnemy(c) {
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(20, 96);
+  c.bezierCurveTo(20, 36, 108, 36, 108, 96);
+  c.quadraticCurveTo(64, 114, 20, 96);
+  c.closePath();
+  c.fillStyle = '#7950f2'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = OUT; c.stroke();
+  ellipse(c, 44, 58, 10, 5.5, 'rgba(255,255,255,0.45)', false);
+  circle(c, 48, 76, 6.5, '#ffd43b', true, 2.2); circle(c, 80, 76, 6.5, '#ffd43b', true, 2.2);
+  circle(c, 49, 76, 3, OUT, false); circle(c, 81, 76, 3, OUT, false);
+  line(c, 38, 64, 56, 70, 4); line(c, 90, 64, 72, 70, 4);
+}
+
+function drawGolemEnemy(c) {
+  c.lineJoin = 'round';
+  roundRect(c, 22, 34, 84, 76, 18);
+  c.fillStyle = '#495057'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = OUT; c.stroke();
+  poly(c, [24, 40, 12, 16, 40, 34], '#ffd43b');
+  poly(c, [104, 40, 116, 16, 88, 34], '#ffd43b');
+  circle(c, 48, 66, 7.5, '#ff6b6b', true, 2.5); circle(c, 80, 66, 7.5, '#ff6b6b', true, 2.5);
+  line(c, 44, 90, 84, 90, 5, '#3bc9db');
+}
+
+function drawEyeballEnemy(c) {
+  c.lineJoin = 'round';
+  poly(c, [22, 64, 6, 40, 16, 82], '#ae3ec9');
+  poly(c, [106, 64, 122, 40, 112, 82], '#ae3ec9');
+  circle(c, 64, 64, 38, '#5f3dc4', true, 4.5);
+  circle(c, 64, 64, 22, '#ffffff', true, 3.5);
+  circle(c, 64, 64, 11, '#ff6b6b', true, 2.5);
+  circle(c, 64, 64, 5, OUT, false);
+  circle(c, 60, 60, 3, '#ffffff', false);
+}
+
+function drawDragonBoss(c) {
+  c.lineJoin = 'round';
+  // 双翼
+  poly(c, [30, 74, 4, 36, 12, 92], '#862e9c');
+  poly(c, [98, 74, 124, 36, 116, 92], '#862e9c');
+  // 巨角
+  poly(c, [36, 40, 18, 8, 52, 32], '#ffd43b');
+  poly(c, [92, 40, 110, 8, 76, 32], '#ffd43b');
+  // 魔王躯干
+  ellipse(c, 64, 74, 44, 40, '#364fc7', true, 4.8);
+  ellipse(c, 64, 94, 26, 18, '#5f3dc4', false);
+  // 烈焰红眼
+  poly(c, [38, 60, 56, 66, 42, 74], '#ff6b6b', true, 2.5);
+  poly(c, [90, 60, 72, 66, 86, 74], '#ff6b6b', true, 2.5);
+  // 尖牙大嘴
+  poly(c, [46, 86, 82, 86, 74, 98, 54, 98], '#1b1d2a', true, 2.5);
+  poly(c, [52, 86, 56, 94, 60, 86], '#ffffff', false);
+  poly(c, [68, 86, 72, 94, 76, 86], '#ffffff', false);
+  crown(c, 64, 4, 40);
+}
+
+function drawManaCrystal(c) {
+  poly(c, [64, 14, 102, 64, 64, 114, 26, 64], '#3bc9db', true, 7);
+  poly(c, [64, 26, 84, 64, 64, 102, 44, 64], '#99e9f2', false);
+}
+
+function drawShadowOrb(c) {
+  circle(c, 64, 64, 48, '#ae3ec9', true, 8);
+  circle(c, 64, 64, 26, '#ff6b6b', false);
+  circle(c, 52, 52, 10, '#ffffff', false);
+}
+
+function drawMagicTree(c) {
+  roundRect(c, 54, 86, 20, 34, 5);
+  c.fillStyle = '#6c4f3d'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  circle(c, 42, 62, 26, '#1b4332');
+  circle(c, 86, 62, 26, '#1b4332');
+  circle(c, 64, 38, 32, '#2d6a4f');
+  for (const [x, y, col] of [[46, 54, '#66d9e8'], [78, 48, '#ffd43b'], [64, 30, '#e599f7'], [62, 68, '#66d9e8']]) {
+    circle(c, x, y, 5.5, col, true, 2);
+  }
+}
+
+function drawCrystalPillar(c) {
+  poly(c, [42, 114, 48, 30, 64, 10, 80, 30, 86, 114], '#4c6ef5', true, 4.2);
+  poly(c, [54, 112, 58, 36, 64, 20, 70, 36, 74, 112], '#74c0fc', false);
+  circle(c, 64, 56, 7, '#ffd43b', true, 2.2);
+}
+
+function drawMagicMushroom(c) {
+  roundRect(c, 52, 74, 24, 34, 8);
+  c.fillStyle = '#fff3bf'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  c.beginPath(); c.arc(64, 78, 38, Math.PI, 0); c.closePath();
+  c.fillStyle = '#9c36b5'; c.fill(); c.stroke();
+  circle(c, 48, 60, 6, '#ffd43b', false);
+  circle(c, 74, 54, 7, '#66d9e8', false);
+  circle(c, 84, 68, 5, '#ffd43b', false);
+}
+
+function drawMagicChest(c) {
+  roundRect(c, 26, 48, 76, 62, 10);
+  c.fillStyle = '#8d5524'; c.fill(); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  c.fillStyle = '#ffd43b';
+  c.fillRect(26, 70, 76, 12);
+  c.strokeRect(26, 70, 76, 12);
+  roundRect(c, 56, 64, 16, 24, 4);
+  c.fillStyle = '#3bc9db'; c.fill(); c.stroke();
+}
+
 let cache1 = null;
 let cache2 = null;
+let cache3 = null;
 
 export function getSprites(stage = 1) {
+  if (stage === 3) {
+    if (cache3) return cache3;
+    cache3 = {
+      mouse: variants(build(192, (c) => drawMageHero(c))),
+      cats: {
+        tri: variants(build(128, drawSlimeEnemy)),
+        sq: variants(build(160, drawGolemEnemy)),
+        hex: variants(build(160, drawEyeballEnemy)),
+        boss: variants(build(320, drawDragonBoss)),
+      },
+      cheese: build(64, drawManaCrystal),
+      cookie: build(96, drawCookie),
+      yarn: build(64, drawShadowOrb),
+      tree: build(192, drawMagicTree),
+      snowman: build(160, drawCrystalPillar),
+      mound: build(128, drawMagicMushroom),
+      gift: build(96, drawMagicChest),
+    };
+    return cache3;
+  }
   if (stage === 2) {
     if (cache2) return cache2;
     cache2 = {
@@ -605,4 +766,39 @@ export function decorAt(cx, cy) {
   if (v < 0.36) return { kind: 'mound', x, y, size: 64 };
   if (v < 0.42) return { kind: 'gift', x, y, size: 30 };
   return null;
+}
+
+
+// 第三关：奇幻魔法森林草地 + 发光古老符文阵贴图（512px 代表 256 世界单位）
+export function getFantasyTile() {
+  const cv = makeCanvas(512);
+  const c = cv.getContext('2d');
+  c.scale(2, 2);
+  c.fillStyle = '#347d5b';
+  c.fillRect(0, 0, 256, 256);
+  // 柔和苔藓块
+  const r = mulberry32(777);
+  for (let i = 0; i < 16; i++) {
+    c.fillStyle = i % 2 === 0 ? 'rgba(64, 145, 108, 0.55)' : 'rgba(27, 67, 50, 0.35)';
+    c.beginPath();
+    c.ellipse(r() * 256, r() * 256, 18 + r() * 34, 10 + r() * 18, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  // 中心发光魔法符文圆阵暗纹
+  c.strokeStyle = 'rgba(102, 217, 232, 0.16)';
+  c.lineWidth = 2;
+  c.beginPath(); c.arc(128, 128, 44, 0, Math.PI * 2); c.stroke();
+  c.beginPath(); c.arc(128, 128, 32, 0, Math.PI * 2); c.stroke();
+  c.strokeStyle = 'rgba(255, 212, 59, 0.14)';
+  c.beginPath();
+  c.moveTo(128, 84); c.lineTo(166, 150); c.lineTo(90, 150); c.closePath();
+  c.stroke();
+  // 魔法萤火点与小花
+  for (let i = 0; i < 36; i++) {
+    c.fillStyle = i % 3 === 0 ? 'rgba(102, 217, 232, 0.35)' : (i % 3 === 1 ? 'rgba(255, 212, 59, 0.35)' : 'rgba(229, 153, 247, 0.32)');
+    c.beginPath();
+    c.arc(r() * 256, r() * 256, 1.2 + r() * 2.2, 0, Math.PI * 2);
+    c.fill();
+  }
+  return cv;
 }
