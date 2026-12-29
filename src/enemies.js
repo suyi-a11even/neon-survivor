@@ -1,9 +1,9 @@
+// tri=小橘猫(快) sq=奶牛胖猫(厚) hex=三花猫(分裂) boss=猫老大
 export const ENEMY_TYPES = {
-  tri: { hp: 8, speed: 120, dmg: 10, r: 10, xp: 1, color: '#ff2bd6', sides: 3 },
-  sq: { hp: 30, speed: 60, dmg: 15, r: 14, xp: 3, color: '#7c4dff', sides: 4 },
-  hex: { hp: 20, speed: 80, dmg: 12, r: 13, xp: 2, color: '#ff8a00', sides: 6, splitInto: 'tri', splitCount: 2 },
-  mini: { hp: 4, speed: 140, dmg: 6, r: 7, xp: 1, color: '#ff6be6', sides: 3 },
-  boss: { hp: 400, speed: 70, dmg: 25, r: 40, xp: 20, color: '#ff1744', sides: 8 },
+  tri: { hp: 8, speed: 120, dmg: 10, r: 10, xp: 1, color: '#ff9f43', name: '小橘猫' },
+  sq: { hp: 30, speed: 60, dmg: 15, r: 14, xp: 3, color: '#868e96', name: '奶牛胖猫' },
+  hex: { hp: 20, speed: 80, dmg: 12, r: 13, xp: 2, color: '#f08c00', name: '三花猫', splitInto: 'tri', splitCount: 2 },
+  boss: { hp: 400, speed: 70, dmg: 25, r: 40, xp: 20, color: '#ff922b', name: '猫老大' },
 };
 
 export const hpScale = (t) => 1 + t / 120;
@@ -19,7 +19,7 @@ export function createEnemy(type, x, y, t) {
     dmg: d.dmg,
     xp: d.xp,
     color: d.color,
-    sides: d.sides,
+    name: d.name,
     angle: Math.random() * Math.PI * 2,
     spin: (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 2),
     hitFlash: 0,

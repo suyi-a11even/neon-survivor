@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#05010f" />
+  <meta name="theme-color" content="#dde9f5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="霓虹幸存者" />
-  <meta name="description" content="霓虹幸存者 Neon Survivor：单指操控的赛博霓虹割草生存小游戏，撑过 5 分钟！" />
-  <title>霓虹幸存者 · Neon Survivor</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="鼠鼠求生记" />
+  <meta name="description" content="鼠鼠求生记：穿羽绒服的小老鼠在雪地里嗑瓜子躲猫猫，单指爽快割草，撑过 5 分钟！" />
+  <title>鼠鼠求生记 · 冬日萌系割草</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -20,45 +20,83 @@
   <div id="safe-probe"></div>
 
   <button id="btn-pause" class="icon-btn hidden" aria-label="暂停">❚❚</button>
-  <div id="boss-banner" class="hidden">⚠ BOSS 来袭 ⚠</div>
+  <div id="boss-banner" class="hidden">👑 猫老大来袭！小心毛线球 👑</div>
 
+  <!-- 开始菜单 -->
   <section id="menu" class="overlay">
-    <div class="panel">
-      <h1 class="title"><span class="neon-c">NEON</span><br /><span class="neon-m">SURVIVOR</span></h1>
-      <p class="subtitle">霓 虹 幸 存 者</p>
+    <div class="panel sticker-box">
+      <div class="hero-wrap">
+        <canvas id="hero-mouse" width="160" height="160"></canvas>
+        <span class="hero-tag">原创冬日羽绒鼠</span>
+      </div>
+      <h1 class="title">鼠鼠求生记</h1>
+      <p class="subtitle">❄️ 穿好羽绒服 · 雪地躲猫猫 ❄️</p>
       <ul class="howto">
-        <li>👆 单指任意位置拖动移动</li>
-        <li>⚡ 自动攻击最近的敌人</li>
-        <li>💎 吃经验升级，三选一技能</li>
-        <li>⏱ 撑过 <b>5 分钟</b> 即通关</li>
+        <li>👆 <b>单指任意拖动</b> 溜冰走位</li>
+        <li>🌻 <b>自动吐瓜子</b> 击退喵星人</li>
+        <li>🧀 <b>吃奶酪升级</b> 凑齐神装</li>
+        <li>⏱ 撑过 <b>5 分钟</b> 就是鼠王！</li>
       </ul>
       <p id="menu-best" class="best"></p>
-      <button id="btn-start" class="neon-btn">开始游戏</button>
+      <button id="btn-start" class="cute-btn primary">开始求生 🐾</button>
     </div>
   </section>
 
+  <!-- 升级三选一 + 看广告再选一次 -->
   <section id="levelup" class="overlay hidden">
-    <div class="panel">
-      <h2 class="neon-y">LEVEL UP!</h2>
-      <p class="hint">选择一个强化</p>
+    <div class="panel sticker-box">
+      <h2 class="heading">✨ 升级啦！✨</h2>
+      <p class="hint">挑一件暖冬装备强化鼠鼠</p>
       <div id="choices"></div>
+      <button id="btn-ad-pick" class="cute-btn ad-btn">🎬 看广告额外再选一次 (剩 3 次)</button>
     </div>
   </section>
 
+  <!-- 倒地复活弹窗（每局 1 次） -->
+  <section id="revive" class="overlay hidden">
+    <div class="panel sticker-box">
+      <div class="dizzy-icon">😵‍💫</div>
+      <h2 class="heading danger">鼠鼠摔倒啦！</h2>
+      <p class="hint">羽绒服被猫猫抓破了，要拍拍雪站起来吗？</p>
+      <button id="btn-revive" class="cute-btn ad-btn pulse">🎬 看广告满血复活 (震飞猫群)</button>
+      <button id="btn-giveup" class="cute-btn ghost">直接结算战绩</button>
+    </div>
+  </section>
+
+  <!-- 暂停菜单 -->
   <section id="pause" class="overlay hidden">
-    <div class="panel">
-      <h2 class="neon-c">已暂停</h2>
-      <button id="btn-resume" class="neon-btn">继续</button>
-      <button id="btn-sound" class="neon-btn ghost">音效：开</button>
-      <button id="btn-restart" class="neon-btn ghost">重新开始</button>
+    <div class="panel sticker-box">
+      <h2 class="heading">☕ 喝口热可可歇会儿</h2>
+      <button id="btn-resume" class="cute-btn primary">继续求生</button>
+      <button id="btn-sound" class="cute-btn ghost">音效：开 🔊</button>
+      <button id="btn-restart" class="cute-btn ghost">重新开始</button>
     </div>
   </section>
 
+  <!-- 结算海报 -->
   <section id="result" class="overlay hidden">
     <div class="panel result-panel">
-      <img id="poster" alt="分数海报" />
-      <p class="hint">长按图片保存，发给朋友来挑战 👆</p>
-      <button id="btn-again" class="neon-btn">再来一局</button>
+      <img id="poster" alt="鼠鼠战绩海报" />
+      <p class="hint poster-hint">📱 长按海报保存，发给朋友比比谁撑得久！</p>
+      <button id="btn-again" class="cute-btn primary">再来一局 🌻</button>
+    </div>
+  </section>
+
+  <!-- H5 激励视频演示弹窗（上抖音后自动切换为官方激励视频） -->
+  <section id="ad-modal" class="overlay ad-overlay hidden">
+    <div class="ad-card">
+      <div class="ad-top">
+        <span id="ad-badge" class="ad-pill">激励视频演示 · 5s 后可领奖</span>
+        <button id="ad-close" class="ad-x" aria-label="关闭广告">✕</button>
+      </div>
+      <div class="ad-stage">
+        <canvas id="ad-canvas" width="140" height="140"></canvas>
+        <div class="ad-slogan">🧥 鼠鼠牌加厚鹅绒服</div>
+        <p class="ad-desc">零下 30°C 也不怕猫抓！<br /><span>（当前为 H5 模拟广告，上架抖音后自动接入流量主激励视频）</span></p>
+        <div class="ad-bar-bg"><div id="ad-bar" class="ad-bar-fill"></div></div>
+      </div>
+      <p id="ad-tip" class="ad-tip">看完倒计时即可领取奖励～</p>
+      <button id="ad-claim" class="cute-btn primary hidden">🎁 领取奖励并继续</button>
     </div>
   </section>
 

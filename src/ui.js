@@ -1,51 +1,139 @@
 import { formatTime } from './format.js';
 import { skillInfo } from './skills.js';
+import { drawMouse } from './sprites.js';
+import { AD_EXTRA_PICKS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
+
+function paintMouseCanvas(canvas, crown = false) {
+  if (!canvas) return;
+  const c = canvas.getContext('2d');
+  c.clearRect(0, 0, canvas.width, canvas.height);
+  c.save();
+  c.scale(canvas.width / 128, canvas.height / 128);
+  drawMouse(c, { crown });
+  c.restore();
+}
 
 export function createUI(handlers) {
   const el = {
     menu: $('menu'),
     menuBest: $('menu-best'),
+    heroMouse: $('hero-mouse'),
     levelup: $('levelup'),
     choices: $('choices'),
+    btnAdPick: $('btn-ad-pick'),
+    revive: $('revive'),
+    btnRevive: $('btn-revive'),
+    btnGiveup: $('btn-giveup'),
     pause: $('pause'),
     result: $('result'),
     poster: $('poster'),
     btnPause: $('btn-pause'),
     btnSound: $('btn-sound'),
     bossBanner: $('boss-banner'),
+    adModal: $('ad-modal'),
+    adBadge: $('ad-badge'),
+    adClose: $('ad-close'),
+    adCanvas: $('ad-canvas'),
+    adBar: $('ad-bar'),
+    adTip: $('ad-tip'),
+    adClaim: $('ad-claim'),
   };
+
+  paintMouseCanvas(el.heroMouse, false);
+  paintMouseCanvas(el.adCanvas, true);
 
   $('btn-start').addEventListener('click', handlers.onStart);
   $('btn-pause').addEventListener('click', handlers.onPause);
   $('btn-resume').addEventListener('click', handlers.onResume);
   $('btn-restart').addEventListener('click', handlers.onStart);
   $('btn-again').addEventListener('click', handlers.onStart);
+  el.btnAdPick.addEventListener('click', handlers.onAdExtraPick);
+  el.btnRevive.addEventListener('click', handlers.onAdRevive);
+  el.btnGiveup.addEventListener('click', handlers.onGiveUp);
+
   el.btnSound.addEventListener('click', () => {
     const on = handlers.onToggleSound();
-    el.btnSound.textContent = `音效：${on ? '开' : '关'}`;
+    el.btnSound.textContent = `音效：${on ? '开 🔊' : '关 🔇'}`;
   });
 
   let bannerTimer = 0;
 
+  // H5 模拟激励视频（5 秒倒计时；提前点 ✕ 不发奖励，符合抖音流量主规范）
+  function showMockAd(placement) {
+    return new Promise((resolve) => {
+      const DURATION = 5;
+      let done = false;
+      let settled = false;
+      const start = performance.now();
+      let raf = 0;
+
+      const label = placement === 'revive' ? '满血复活' : '额外再选一次装备';
+      el.adTip.textContent = `看完 5 秒即可获得【${label}】奖励`;
+      el.adClaim.classList.add('hidden');
+      el.adBar.style.width = '0%';
+      el.adBadge.textContent = '激励视频演示 · 5s 后可领奖';
+      el.adModal.classList.remove('hidden');
+
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        cancelAnimationFrame(raf);
+        el.adClose.onclick = null;
+        el.adClaim.onclick = null;
+        el.adModal.classList.add('hidden');
+        resolve(ok);
+      };
+
+      const tick = (now) => {
+        const elapsed = (now - start) / 1000;
+        const pct = Math.min(100, (elapsed / DURATION) * 100);
+        el.adBar.style.width = `${pct.toFixed(1)}%`;
+        const rem = Math.max(0, Math.ceil(DURATION - elapsed));
+        if (elapsed >= DURATION) {
+          done = true;
+          el.adBadge.textContent = '✓ 已达成奖励条件';
+          el.adTip.textContent = `已解锁【${label}】，点击下方按钮继续！`;
+          el.adClaim.classList.remove('hidden');
+          return;
+        }
+        el.adBadge.textContent = `激励视频演示 · ${rem}s 后可领奖`;
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+
+      el.adClose.onclick = () => {
+        if (done) { finish(true); return; }
+        el.adTip.textContent = '⚠️ 还没看完哦，再等几秒就能拿奖励（再点一次 ✕ 放弃奖励）';
+        el.adClose.onclick = () => finish(false);
+      };
+      el.adClaim.onclick = () => finish(true);
+    });
+  }
+
+  function hideOverlays() {
+    el.menu.classList.add('hidden');
+    el.levelup.classList.add('hidden');
+    el.revive.classList.add('hidden');
+    el.pause.classList.add('hidden');
+    el.result.classList.add('hidden');
+  }
+
   return {
+    showMockAd,
+
     showMenu(best) {
       el.menuBest.textContent = best
-        ? `最高记录：${formatTime(best.time)} · 击杀 ${best.kills}`
-        : '还没有记录，来打第一局！';
+        ? `🏅 最高纪录：${formatTime(best.time)} · 击退 ${best.kills} 只猫`
+        : '🌱 还没有纪录，快带鼠鼠打第一局！';
+      hideOverlays();
       el.menu.classList.remove('hidden');
-      el.levelup.classList.add('hidden');
-      el.pause.classList.add('hidden');
-      el.result.classList.add('hidden');
       el.btnPause.classList.add('hidden');
     },
 
     showPlaying() {
-      el.menu.classList.add('hidden');
-      el.levelup.classList.add('hidden');
-      el.pause.classList.add('hidden');
-      el.result.classList.add('hidden');
+      hideOverlays();
       el.btnPause.classList.remove('hidden');
     },
 
@@ -53,7 +141,13 @@ export function createUI(handlers) {
       el.pause.classList.remove('hidden');
     },
 
-    showLevelUp(ids, owned) {
+    showRevive() {
+      hideOverlays();
+      el.btnPause.classList.add('hidden');
+      el.revive.classList.remove('hidden');
+    },
+
+    showLevelUp(ids, owned, adPicksLeft = 0, adUsedThisModal = false) {
       el.choices.innerHTML = '';
       for (const id of ids) {
         const info = skillInfo(id);
@@ -62,7 +156,7 @@ export function createUI(handlers) {
         const btn = document.createElement('button');
         btn.className = 'card';
         btn.style.setProperty('--c', info.color);
-        const lvText = id === 'heal' ? '' : (cur === 0 ? 'NEW' : `Lv.${cur} → ${cur + 1}`);
+        const lvText = id === 'heal' ? '补给' : (cur === 0 ? '新装备' : `Lv.${cur} → ${cur + 1}`);
         btn.innerHTML =
           `<div class="ic">${info.icon}</div>` +
           `<div><div class="nm">${info.name}<span class="lv">${lvText}</span></div>` +
@@ -70,28 +164,38 @@ export function createUI(handlers) {
         btn.addEventListener('click', () => handlers.onChoose(id));
         el.choices.appendChild(btn);
       }
+      if (adPicksLeft > 0 && !adUsedThisModal) {
+        el.btnAdPick.classList.remove('hidden');
+        el.btnAdPick.disabled = false;
+        el.btnAdPick.textContent = `🎬 看广告额外再选一次 (${adPicksLeft}/${AD_EXTRA_PICKS})`;
+      } else if (adUsedThisModal) {
+        el.btnAdPick.classList.remove('hidden');
+        el.btnAdPick.disabled = true;
+        el.btnAdPick.textContent = '✓ 已解锁额外一次选择，请依次点选上方装备';
+      } else {
+        el.btnAdPick.classList.add('hidden');
+      }
       el.levelup.classList.remove('hidden');
     },
 
     showResult(posterUrl) {
       clearTimeout(bannerTimer);
       el.bossBanner.classList.add('hidden');
+      hideOverlays();
       el.poster.src = posterUrl;
       el.result.classList.remove('hidden');
-      el.levelup.classList.add('hidden');
-      el.pause.classList.add('hidden');
       el.btnPause.classList.add('hidden');
-    },
-
-    clearBossBanner() {
-      clearTimeout(bannerTimer);
-      el.bossBanner.classList.add('hidden');
     },
 
     flashBossBanner() {
       el.bossBanner.classList.remove('hidden');
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => el.bossBanner.classList.add('hidden'), 2600);
+    },
+
+    clearBossBanner() {
+      clearTimeout(bannerTimer);
+      el.bossBanner.classList.add('hidden');
     },
   };
 }

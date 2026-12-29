@@ -1,18 +1,18 @@
 export const SKILLS = [
-  { id: 'multishot', name: '多重弹', icon: '✦', color: '#fffb00', max: 5, desc: '每次多发射 1 颗子弹' },
-  { id: 'rapid', name: '急速', icon: '⚡', color: '#00f0ff', max: 5, desc: '射击冷却 -12%' },
-  { id: 'power', name: '强化', icon: '✸', color: '#ff2b6a', max: 5, desc: '全部伤害 +25%' },
-  { id: 'pierce', name: '穿透', icon: '➶', color: '#ffd740', max: 3, desc: '子弹多穿透 1 个敌人' },
-  { id: 'orbit', name: '环绕光刃', icon: '◎', color: '#18ffff', max: 5, desc: '多 1 把绕身旋转的光刃' },
-  { id: 'chain', name: '闪电链', icon: 'ϟ', color: '#b388ff', max: 5, desc: '定时释放连锁闪电，等级越高跳得越多' },
-  { id: 'laser', name: '激光', icon: '☄', color: '#ff2bd6', max: 5, desc: '每 3 秒朝前进方向发射贯穿激光' },
-  { id: 'swift', name: '疾行', icon: '»', color: '#69f0ae', max: 3, desc: '移动速度 +10%' },
-  { id: 'magnet', name: '磁吸', icon: '◉', color: '#39ff14', max: 3, desc: '经验拾取范围 +30%' },
-  { id: 'regen', name: '再生', icon: '✚', color: '#ff80ab', max: 3, desc: '每秒回复 0.5 生命' },
-  { id: 'vital', name: '护盾', icon: '⬢', color: '#40c4ff', max: 3, desc: '生命上限 +20 并回满' },
+  { id: 'multishot', name: '多重瓜子', icon: '🌻', color: '#f59f00', max: 5, desc: '每次多吐 1 颗瓜子' },
+  { id: 'rapid', name: '手速拉满', icon: '⚡', color: '#e8a500', max: 5, desc: '吐瓜子冷却 -12%' },
+  { id: 'power', name: '奶酪能量', icon: '🧀', color: '#ff922b', max: 5, desc: '全部伤害 +25%' },
+  { id: 'pierce', name: '穿甲瓜子', icon: '🎯', color: '#e8590c', max: 3, desc: '瓜子多穿透 1 只猫' },
+  { id: 'orbit', name: '旋转饼干', icon: '🍪', color: '#a0522d', max: 5, desc: '多 1 块绕身旋转的饼干' },
+  { id: 'chain', name: '冬日静电', icon: '✨', color: '#7950f2', max: 5, desc: '定时放出连锁静电，等级越高跳得越多' },
+  { id: 'laser', name: '彩虹冲击', icon: '🌈', color: '#e64980', max: 5, desc: '每 3 秒朝前方发射彩虹光束' },
+  { id: 'swift', name: '溜冰鞋', icon: '⛸️', color: '#1c7ed6', max: 3, desc: '移动速度 +10%' },
+  { id: 'magnet', name: '灵敏鼻子', icon: '👃', color: '#2f9e44', max: 3, desc: '奶酪拾取范围 +30%' },
+  { id: 'regen', name: '热可可', icon: '☕', color: '#c2255c', max: 3, desc: '每秒回复 0.5 生命' },
+  { id: 'vital', name: '加厚羽绒', icon: '🧥', color: '#1098ad', max: 3, desc: '生命上限 +20 并回满' },
 ];
 
-export const HEAL = { id: 'heal', name: '能量补给', icon: '♥', color: '#ff2b6a', max: Infinity, desc: '回复 30 生命' };
+export const HEAL = { id: 'heal', name: '暖暖包', icon: '♨️', color: '#f03e3e', max: Infinity, desc: '回复 30 生命' };
 
 export function skillInfo(id) {
   return id === 'heal' ? HEAL : SKILLS.find((s) => s.id === id);

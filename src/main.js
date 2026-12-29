@@ -1,7 +1,11 @@
-import { WORLD_SHORT_SIDE, MAX_DPR } from './config.js';
+import { WORLD_SHORT_SIDE, MAX_DPR, DOUYIN_AD_UNIT_ID } from './config.js';
+import { clampDt } from './math.js';
 import { Joystick, attachInput } from './input.js';
-import { createGame, step, chooseSkill } from './game.js';
+import { createGame, step, chooseSkill, revive, giveUp, grantExtraPick } from './game.js';
 import { Particles } from './particles.js';
+import { FloatTexts, Snow, Rings } from './fx.js';
+import { Combo } from './combo.js';
+import { createAds } from './ads.js';
 import { Sound } from './audio.js';
 import { render } from './render.js';
 import { createUI } from './ui.js';
@@ -14,13 +18,30 @@ const safeProbe = document.getElementById('safe-probe');
 
 const joy = new Joystick();
 const readVector = attachInput(canvas, joy);
-const particles = new Particles();
+const fx = {
+  particles: new Particles(),
+  texts: new FloatTexts(),
+  snow: new Snow(55),
+  rings: new Rings(),
+  combo: new Combo(),
+};
 const sound = new Sound();
 
 let game = createGame();
 game.phase = 'menu';
 
-const view = { cssW: 360, cssH: 640, dpr: 1, scale: 1, safeTop: 0, shake: 0 };
+const view = {
+  cssW: 360, cssH: 640, dpr: 1, scale: 1, safeTop: 0,
+  shake: 0, flash: 0, hurt: 0, slowmo: 0,
+  clock: 0, moving: false,
+  banner: { text: '', color: '#ffd43b', t: 0, max: 1.4 },
+};
+
+function showBanner(text, color = '#ffd43b', dur = 1.4) {
+  view.banner.text = text;
+  view.banner.color = color;
+  view.banner.t = view.banner.max = dur;
+}
 
 function resize() {
   view.cssW = window.innerWidth;
@@ -43,18 +64,28 @@ window.addEventListener('touchend', unlockAudio, { passive: true });
 window.addEventListener('keydown', unlockAudio, { passive: true });
 
 let resultShown = false;
+let adUsedThisLevelModal = false;
 
 function startNewRun() {
   sound.unlock();
   joy.reset();
-  particles.clear();
+  fx.particles.clear();
+  fx.texts.clear();
+  fx.rings.clear();
+  fx.combo.reset();
   view.shake = 0;
+  view.flash = 0;
+  view.hurt = 0;
+  view.slowmo = 0;
+  view.banner.t = 0;
   resultShown = false;
+  adUsedThisLevelModal = false;
   game = createGame();
   game.view.w = view.cssW / view.scale;
   game.view.h = view.cssH / view.scale;
   ui.clearBossBanner();
   ui.showPlaying();
+  showBanner('🐾 撑过 5 分钟！', '#ffd43b', 1.5);
 }
 
 function pauseRun() {
@@ -71,6 +102,27 @@ function resumeRun() {
   ui.showPlaying();
 }
 
+function finishAndShowPoster() {
+  if (resultShown) return;
+  resultShown = true;
+  const prev = loadBest();
+  const cur = { time: Math.floor(game.time), kills: game.kills };
+  const isNewBest = isBetter(cur, prev);
+  if (isNewBest) saveBest(cur);
+  const best = isNewBest ? cur : prev;
+  const url = makePoster({
+    win: game.win,
+    time: game.time,
+    kills: game.kills,
+    level: game.level,
+    maxCombo: fx.combo.best,
+    skills: game.player.skills,
+    best,
+    isNewBest,
+  });
+  ui.showResult(url);
+}
+
 const ui = createUI({
   onStart: startNewRun,
   onPause: pauseRun,
@@ -78,61 +130,115 @@ const ui = createUI({
   onToggleSound: () => sound.toggle(),
   onChoose(id) {
     if (!chooseSkill(game, id)) return;
-    if (game.phase === 'levelup') ui.showLevelUp(game.choices, game.player.skills);
-    else ui.showPlaying();
+    sound.play('gem');
+    if (game.phase === 'levelup') {
+      ui.showLevelUp(game.choices, game.player.skills, game.adPicksLeft, adUsedThisLevelModal);
+    } else {
+      adUsedThisLevelModal = false;
+      ui.showPlaying();
+    }
+  },
+  async onAdExtraPick() {
+    if (game.phase !== 'levelup' || game.adPicksLeft <= 0 || adUsedThisLevelModal) return;
+    const ok = await ads.show('extraPick');
+    if (ok && grantExtraPick(game)) {
+      adUsedThisLevelModal = true;
+      sound.play('reward');
+      ui.showLevelUp(game.choices, game.player.skills, game.adPicksLeft, true);
+    }
+  },
+  async onAdRevive() {
+    if (game.phase !== 'revive') return;
+    const ok = await ads.show('revive');
+    if (ok && revive(game)) {
+      consumeEvents();
+      ui.showPlaying();
+    }
+  },
+  onGiveUp() {
+    if (giveUp(game)) consumeEvents();
   },
 });
 
+const ads = createAds({ adUnitId: DOUYIN_AD_UNIT_ID, mockShow: ui.showMockAd });
+
 ui.showMenu(loadBest());
 
-// 切后台/锁屏自动暂停
+// 切后台 / 锁屏自动暂停
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && game.phase === 'playing') pauseRun();
+});
+window.addEventListener('pagehide', () => {
+  if (game.phase === 'playing') pauseRun();
 });
 
 function consumeEvents() {
   for (const ev of game.events) {
     switch (ev.type) {
-      case 'kill':
-        particles.burst(ev.x, ev.y, ev.color, ev.big ? 40 : 8, ev.big ? 280 : 180, ev.big ? 0.6 : 0.35);
-        if (ev.big) view.shake = 0.25;
+      case 'hit':
+        if (ev.dmg) fx.texts.add(ev.x, ev.y - 10, Math.round(ev.dmg), '#ffffff', 12.5);
+        sound.play('hit');
+        break;
+      case 'kill': {
+        if (ev.dmg) fx.texts.add(ev.x, ev.y - 12, Math.round(ev.dmg), '#ffd43b', ev.big ? 22 : 14.5);
+        fx.particles.burst(ev.x, ev.y, ev.color, ev.big ? 36 : 8, ev.big ? 280 : 175, ev.big ? 0.65 : 0.36, 'circle');
+        fx.particles.burst(ev.x, ev.y, '#ffd43b', ev.big ? 16 : 3, ev.big ? 240 : 140, 0.42, 'star');
+        if (ev.big) {
+          view.shake = 0.32;
+          view.flash = 0.45;
+          view.slowmo = 0.38;
+          fx.rings.add(ev.x, ev.y, '#ffd43b', 180, 0.6, 8);
+          showBanner('👑 击败猫老大！', '#ffd43b', 1.8);
+        } else {
+          fx.rings.add(ev.x, ev.y, ev.color, 26, 0.22, 3);
+        }
+        const milestone = fx.combo.add(game.time);
+        if (milestone) {
+          showBanner(`🔥 ${fx.combo.count} 连击 · ${milestone}`, '#ff9f43', 1.4);
+          sound.play('combo');
+        }
         sound.play(ev.big ? 'killBig' : 'kill');
         break;
+      }
       case 'hurt':
-        view.shake = 0.15;
-        particles.burst(game.player.x, game.player.y, '#ff2b6a', 12, 200, 0.3);
+        view.shake = 0.18;
+        view.hurt = 0.38;
+        fx.particles.burst(game.player.x, game.player.y, '#ff6b6b', 10, 190, 0.32, 'heart');
         sound.play('hurt');
+        break;
+      case 'dead':
+        joy.reset();
+        view.shake = 0.25;
+        sound.play('dead');
+        ui.showRevive();
+        break;
+      case 'revive':
+        view.flash = 0.55;
+        view.shake = 0.25;
+        fx.rings.add(ev.x, ev.y, '#51cf66', 200, 0.65, 9);
+        fx.particles.burst(ev.x, ev.y, '#ffd43b', 22, 240, 0.55, 'star', 1.2);
+        fx.particles.burst(ev.x, ev.y, '#ff8fab', 12, 180, 0.5, 'heart', 1.1);
+        showBanner('✨ 满血复活！无敌冲鸭！', '#51cf66', 1.6);
+        sound.play('revive');
         break;
       case 'boss':
         ui.flashBossBanner();
+        view.shake = 0.2;
         sound.play('boss');
         break;
       case 'levelup':
         joy.reset();
-        ui.showLevelUp(game.choices, game.player.skills);
+        adUsedThisLevelModal = false;
+        view.flash = 0.32;
+        fx.rings.add(game.player.x, game.player.y, '#ffd43b', 130, 0.5, 7);
+        fx.particles.burst(game.player.x, game.player.y, '#ffd43b', 14, 190, 0.45, 'star');
+        ui.showLevelUp(game.choices, game.player.skills, game.adPicksLeft, false);
         sound.play('levelup');
         break;
       case 'win':
       case 'lose':
         sound.play(ev.type);
-        if (!resultShown) {
-          resultShown = true;
-          const prev = loadBest();
-          const cur = { time: Math.floor(game.time), kills: game.kills };
-          const isNewBest = isBetter(cur, prev);
-          if (isNewBest) saveBest(cur);
-          const best = isNewBest ? cur : prev;
-          const url = makePoster({
-            win: game.win,
-            time: game.time,
-            kills: game.kills,
-            level: game.level,
-            skills: game.player.skills,
-            best,
-            isNewBest,
-          });
-          ui.showResult(url);
-        }
+        finishAndShowPoster();
         break;
       default:
         sound.play(ev.type);
@@ -143,15 +249,32 @@ function consumeEvents() {
 
 let last = performance.now();
 function loop(now) {
-  const dt = (now - last) / 1000;
+  const dt = clampDt((now - last) / 1000);
   last = now;
+  view.clock += dt;
+  fx.snow.update(dt, view.cssW, view.cssH);
+
   if (game.phase === 'playing') {
-    step(game, dt, readVector());
+    const vec = readVector();
+    view.moving = !!(vec.x || vec.y);
+    const simDt = view.slowmo > 0 ? dt * 0.32 : dt;
+    if (view.slowmo > 0) view.slowmo = Math.max(0, view.slowmo - dt);
+    step(game, simDt, vec);
     consumeEvents();
-    particles.update(Math.min(dt, 0.05));
-    if (view.shake > 0) view.shake = Math.max(0, view.shake - dt);
+    fx.combo.update(game.time);
+    fx.particles.update(simDt);
+    fx.texts.update(dt);
+    fx.rings.update(dt);
+  } else {
+    view.moving = false;
   }
-  render(ctx, game, particles, joy, view);
+
+  if (view.shake > 0) view.shake = Math.max(0, view.shake - dt);
+  if (view.flash > 0) view.flash = Math.max(0, view.flash - dt * 1.8);
+  if (view.hurt > 0) view.hurt = Math.max(0, view.hurt - dt * 1.4);
+  if (view.banner.t > 0) view.banner.t = Math.max(0, view.banner.t - dt);
+
+  render(ctx, game, fx, joy, view);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

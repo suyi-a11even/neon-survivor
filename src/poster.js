@@ -1,106 +1,113 @@
 import { formatTime } from './format.js';
 import { skillInfo } from './skills.js';
+import { drawMouse, OUT } from './sprites.js';
 
-// 生成 1080×1920 霓虹风分享海报，返回 PNG dataURL
+const FONT = '"Yuanti SC","YouYuan","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+
+// 生成 1080×1920 萌系冬日贴纸风分享海报，返回 PNG dataURL
 export function makePoster(res) {
   const W = 1080, H = 1920;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
 
-  // 背景渐变
+  // 冬日暖蓝雪地渐变背景
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#09001c');
-  bg.addColorStop(0.5, '#05010f');
-  bg.addColorStop(1, '#14002b');
+  bg.addColorStop(0, '#cfe4fa');
+  bg.addColorStop(0.55, '#e8f3fc');
+  bg.addColorStop(1, '#fff6e8');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // 背景发光网格
-  ctx.strokeStyle = 'rgba(0, 240, 255, 0.09)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (let x = 0; x <= W; x += 72) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-  for (let y = 0; y <= H; y += 72) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
-  ctx.stroke();
-
-  // 霓虹外框
-  ctx.save();
-  ctx.strokeStyle = res.win ? '#39ff14' : '#ff2bd6';
-  ctx.shadowColor = ctx.strokeStyle;
-  ctx.shadowBlur = 28;
-  ctx.lineWidth = 6;
-  ctx.strokeRect(48, 48, W - 96, H - 96);
-  ctx.restore();
-
-  // 顶部标题
-  ctx.textAlign = 'center';
-  ctx.save();
-  ctx.font = '900 108px "Arial Black", "Segoe UI", system-ui, sans-serif';
-  ctx.fillStyle = '#aefcff';
-  ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 32;
-  ctx.fillText('NEON', W / 2, 230);
-  ctx.fillStyle = '#ffd1f5';
-  ctx.shadowColor = '#ff2bd6'; ctx.shadowBlur = 32;
-  ctx.fillText('SURVIVOR', W / 2, 340);
-  ctx.restore();
-
-  ctx.font = '600 38px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
-  ctx.fillStyle = '#b9a6ff';
-  ctx.fillText('霓  虹  幸  存  者', W / 2, 412);
-
-  // 通关 / 阵亡状态徽章
-  ctx.save();
-  const badgeColor = res.win ? '#39ff14' : '#ff2b6a';
-  ctx.fillStyle = badgeColor;
-  ctx.shadowColor = badgeColor; ctx.shadowBlur = 24;
-  ctx.font = '900 68px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
-  ctx.fillText(res.win ? '★ 挑 战 通 关 ★' : '已 阵 亡', W / 2, 545);
-  ctx.restore();
-
-  if (res.isNewBest) {
-    ctx.save();
-    ctx.fillStyle = '#fffb00';
-    ctx.shadowColor = '#ffb300'; ctx.shadowBlur = 20;
-    ctx.font = '800 42px "Arial Black", "PingFang SC", sans-serif';
-    ctx.fillText('🏆 NEW BEST · 刷新最高分！', W / 2, 625);
-    ctx.restore();
+  // 飘雪圆点装饰
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  for (let i = 0; i < 65; i++) {
+    const x = ((i * 173) % 1020) + 30;
+    const y = ((i * 293) % 1840) + 40;
+    const r = 4 + (i % 5) * 2.5;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // 核心战绩卡片
-  const drawStat = (y, label, val, color) => {
+  // 贴纸风粗描边奶油主卡片外框
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 253, 247, 0.9)';
+  roundRect(ctx, 54, 62, W - 108, H - 116, 48);
+  ctx.fill();
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = OUT;
+  ctx.stroke();
+  ctx.restore();
+
+  // 顶部标题（厚描边贴纸字）
+  ctx.textAlign = 'center';
+  stickerText(ctx, '鼠鼠求生记', W / 2, 195, 102, '#ff9f43', 18);
+  ctx.font = `800 34px ${FONT}`;
+  ctx.fillStyle = '#6c7a89';
+  ctx.fillText('❄️ 冬日羽绒鼠 vs 喵星军团 ❄️', W / 2, 260);
+
+  // 绘制原创穿羽绒服的小老鼠插画（通关戴皇冠）
+  ctx.save();
+  ctx.fillStyle = res.win ? '#fff3bf' : '#e7f5ff';
+  ctx.beginPath();
+  ctx.arc(W / 2, 430, 128, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = OUT;
+  ctx.stroke();
+  ctx.translate(W / 2 - 118, 430 - 118);
+  ctx.scale(236 / 128, 236 / 128);
+  drawMouse(ctx, { crown: !!res.win });
+  ctx.restore();
+
+  // 通关 / 摔倒徽章
+  const badgeBg = res.win ? '#51cf66' : '#ff6b6b';
+  const badgeText = res.win ? '★ 成功撑过寒冬！ ★' : '被猫猫包围啦～';
+  drawPill(ctx, W / 2 - 260, 586, 520, 78, badgeBg, 8);
+  stickerText(ctx, badgeText, W / 2, 638, 44, '#ffffff', 9);
+
+  if (res.isNewBest) {
+    stickerText(ctx, '🏆 刷新最高纪录！', W / 2, 708, 40, '#f59f00', 8);
+  }
+
+  // 核心战绩 2×2 贴纸卡片
+  const drawStat = (x, y, w, h, icon, label, val, accent) => {
     ctx.save();
-    ctx.fillStyle = 'rgba(12, 4, 32, 0.85)';
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 3;
-    ctx.shadowColor = color; ctx.shadowBlur = 16;
-    roundRect(ctx, 120, y, W - 240, 180, 24);
-    ctx.fill(); ctx.stroke();
-    ctx.shadowBlur = 0;
+    ctx.fillStyle = OUT;
+    roundRect(ctx, x, y + 8, w, h, 28);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, x, y, w, h, 28);
+    ctx.fill();
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = OUT;
+    ctx.stroke();
+
     ctx.textAlign = 'left';
-    ctx.font = '600 36px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillStyle = '#a8bed8';
-    ctx.fillText(label, 175, y + 102);
-    ctx.textAlign = 'right';
-    ctx.font = '900 84px "Arial Black", "Segoe UI", sans-serif';
-    ctx.fillStyle = color;
-    ctx.fillText(val, W - 175, y + 118);
+    ctx.font = `800 32px ${FONT}`;
+    ctx.fillStyle = '#5c677d';
+    ctx.fillText(`${icon} ${label}`, x + 28, y + 54);
+
+    ctx.textAlign = 'center';
+    stickerText(ctx, val, x + w / 2, y + 132, 64, accent, 11);
     ctx.restore();
   };
 
-  drawStat(700, '存活时间', formatTime(res.time), '#00f0ff');
-  drawStat(920, '击杀总数', String(res.kills), '#ff2bd6');
-  drawStat(1140, '最终等级', `Lv.${res.level}`, '#39ff14');
+  drawStat(110, 748, 415, 170, '⏱', '存活时间', formatTime(res.time), '#ff9f43');
+  drawStat(555, 748, 415, 170, '🐾', '击退猫咪', String(res.kills), '#ff6b6b');
+  drawStat(110, 944, 415, 170, '🧀', '最终等级', `Lv.${res.level}`, '#51cf66');
+  drawStat(555, 944, 415, 170, '🔥', '最高连击', `${res.maxCombo || 0}`, '#845ef7');
 
-  // 已解锁技能栏
+  // 已解锁装备栏（最多 12 个，3 行完整展示）
   const owned = Object.entries(res.skills || {});
-  if (owned.length) {
-    ctx.textAlign = 'center';
-    ctx.font = '600 32px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillStyle = '#9fb6d6';
-    ctx.fillText('本局构筑', W / 2, 1410);
+  ctx.textAlign = 'center';
+  ctx.font = `900 34px ${FONT}`;
+  ctx.fillStyle = OUT;
+  ctx.fillText(owned.length ? '🎒 本局鼠鼠装备' : '🎒 本局还没来得及捡装备', W / 2, 1185);
 
-    const gap = 22, bw = 200, bh = 68;
+  if (owned.length) {
+    const gap = 20, bw = 205, bh = 72;
     const shown = owned.slice(0, 12);
     shown.forEach(([id, lv], idx) => {
       const info = skillInfo(id);
@@ -110,17 +117,18 @@ export function makePoster(res) {
       const rowCount = Math.min(4, shown.length - row * 4);
       const startX = (W - (rowCount * bw + (rowCount - 1) * gap)) / 2;
       const x = startX + col * (bw + gap);
-      const y = 1438 + row * (bh + 14);
+      const y = 1218 + row * (bh + 16);
       ctx.save();
-      ctx.fillStyle = 'rgba(15, 4, 38, 0.9)';
-      ctx.strokeStyle = info.color;
-      ctx.lineWidth = 2.5;
-      roundRect(ctx, x, y, bw, bh, 14);
-      ctx.fill(); ctx.stroke();
-      ctx.font = '700 28px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillStyle = info.color;
+      ctx.fillStyle = '#fff9db';
+      roundRect(ctx, x, y, bw, bh, 18);
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = OUT;
+      ctx.stroke();
+      ctx.font = `800 27px ${FONT}`;
+      ctx.fillStyle = OUT;
       ctx.textAlign = 'center';
-      ctx.fillText(`${info.icon} ${info.name} ${lv}`, x + bw / 2, y + 44, bw - 16);
+      ctx.fillText(`${info.icon} ${info.name} Lv.${lv}`, x + bw / 2, y + 46, bw - 18);
       ctx.restore();
     });
   }
@@ -128,15 +136,35 @@ export function makePoster(res) {
   // 底部最高分 & 挑战语
   ctx.textAlign = 'center';
   if (res.best) {
-    ctx.font = '600 34px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillStyle = '#39ff14';
-    ctx.fillText(`历史最高：${formatTime(res.best.time)} · ${res.best.kills} 击杀`, W / 2, 1720);
+    ctx.font = `800 34px ${FONT}`;
+    ctx.fillStyle = '#2b8a3e';
+    ctx.fillText(`🏅 历史最高：${formatTime(res.best.time)} · 击退 ${res.best.kills} 只猫`, W / 2, 1695);
   }
-  ctx.font = '700 36px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillStyle = '#e8f7ff';
-  ctx.fillText('你能撑过 5 分钟吗？来挑战我的记录', W / 2, 1805);
+  drawPill(ctx, 140, 1732, W - 280, 78, '#ffd43b', 7);
+  ctx.font = `900 34px ${FONT}`;
+  ctx.fillStyle = OUT;
+  ctx.fillText('你能帮鼠鼠撑过 5 分钟吗？来挑战！', W / 2, 1782);
 
   return c.toDataURL('image/png');
+}
+
+function stickerText(ctx, text, x, y, size, fill, lw) {
+  ctx.font = `900 ${size}px ${FONT}`;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = OUT;
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = fill;
+  ctx.fillText(text, x, y);
+}
+
+function drawPill(ctx, x, y, w, h, fill, lw) {
+  roundRect(ctx, x, y, w, h, h / 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = OUT;
+  ctx.stroke();
 }
 
 function roundRect(ctx, x, y, w, h, r) {
