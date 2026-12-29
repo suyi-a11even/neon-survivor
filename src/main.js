@@ -1,7 +1,7 @@
 import { WORLD_SHORT_SIDE, MAX_DPR, DOUYIN_AD_UNIT_ID } from './config.js';
 import { clampDt } from './math.js';
 import { Joystick, attachInput } from './input.js';
-import { createGame, step, chooseSkill, revive, giveUp, grantExtraPick } from './game.js';
+import { createGame, step, chooseSkill, revive, giveUp, grantExtraPick, triggerUlt } from './game.js';
 import { Particles } from './particles.js';
 import { FloatTexts, Snow, Rings } from './fx.js';
 import { Combo } from './combo.js';
@@ -34,6 +34,7 @@ const view = {
   cssW: 360, cssH: 640, dpr: 1, scale: 1, safeTop: 0,
   shake: 0, flash: 0, hurt: 0, slowmo: 0,
   clock: 0, moving: false,
+  joyAlpha: 0, joyCx: 0, joyCy: 0, joyKx: 0, joyKy: 0,
   banner: { text: '', color: '#ffd43b', t: 0, max: 1.4 },
 };
 
@@ -127,6 +128,9 @@ const ui = createUI({
   onStart: startNewRun,
   onPause: pauseRun,
   onResume: resumeRun,
+  onUlt() {
+    if (triggerUlt(game)) consumeEvents();
+  },
   onToggleSound: () => sound.toggle(),
   onChoose(id) {
     if (!chooseSkill(game, id)) return;
@@ -170,6 +174,9 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => {
   if (game.phase === 'playing') pauseRun();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && game.phase === 'playing' && triggerUlt(game)) consumeEvents();
 });
 
 function consumeEvents() {
@@ -230,6 +237,33 @@ function consumeEvents() {
         fx.rings.add(ev.x, ev.y, '#ffd43b', 56, 0.26, 4);
         sound.play('ring');
         break;
+      case 'ult':
+        view.flash = 0.48;
+        view.shake = 0.25;
+        fx.rings.add(ev.x, ev.y, '#ffd43b', 180, 0.55, 8);
+        fx.particles.burst(ev.x, ev.y, '#ffd43b', 24, 260, 0.55, 'star', 1.2);
+        showBanner('🧨 新春无双！3.5 秒烟花狂轰！', '#ffd43b', 1.6);
+        sound.play('revive');
+        break;
+      case 'pickup':
+        if (ev.kind === 'bomb') {
+          view.flash = 0.55;
+          view.shake = 0.35;
+          fx.rings.add(ev.x, ev.y, '#ff6b6b', 260, 0.6, 10);
+          fx.particles.burst(ev.x, ev.y, '#ff6b6b', 28, 300, 0.6, 'star', 1.3);
+          showBanner('🧨 爆竹一声除旧猫！全屏清场！', '#ff6b6b', 1.6);
+          sound.play('killBig');
+        } else if (ev.kind === 'magnet') {
+          fx.rings.add(ev.x, ev.y, '#ffd43b', 160, 0.5, 6);
+          showBanner('🧲 吸金葫芦！全图奶酪飞来！', '#ffd43b', 1.5);
+          sound.play('reward');
+        } else {
+          fx.rings.add(ev.x, ev.y, '#51cf66', 110, 0.45, 6);
+          fx.particles.burst(ev.x, ev.y, '#51cf66', 14, 180, 0.45, 'heart', 1.1);
+          showBanner('🥟 吃了大饺子！血盾双补！', '#51cf66', 1.4);
+          sound.play('reward');
+        }
+        break;
       case 'levelup':
         if (game.phase !== 'levelup') break;
         joy.reset();
@@ -270,8 +304,18 @@ function loop(now) {
     fx.particles.update(simDt);
     fx.texts.update(dt);
     fx.rings.update(dt);
+    ui.updateUlt(game.ultCharge, game.ultActive);
   } else {
     view.moving = false;
+  }
+
+  // 优雅摇杆平滑淡入淡出
+  if (joy.active && game.phase === 'playing') {
+    view.joyAlpha = Math.min(1, view.joyAlpha + dt * 10);
+    view.joyCx = joy.cx; view.joyCy = joy.cy;
+    view.joyKx = joy.x; view.joyKy = joy.y;
+  } else {
+    view.joyAlpha = Math.max(0, view.joyAlpha - dt * 6);
   }
 
   if (view.shake > 0) view.shake = Math.max(0, view.shake - dt);

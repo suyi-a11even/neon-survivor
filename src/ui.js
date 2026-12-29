@@ -30,6 +30,8 @@ export function createUI(handlers) {
     result: $('result'),
     poster: $('poster'),
     btnPause: $('btn-pause'),
+    btnUlt: $('btn-ult'),
+    ultTxt: $('ult-txt'),
     btnSound: $('btn-sound'),
     bossBanner: $('boss-banner'),
     adModal: $('ad-modal'),
@@ -46,6 +48,7 @@ export function createUI(handlers) {
 
   $('btn-start').addEventListener('click', handlers.onStart);
   $('btn-pause').addEventListener('click', handlers.onPause);
+  el.btnUlt.addEventListener('click', handlers.onUlt);
   $('btn-resume').addEventListener('click', handlers.onResume);
   $('btn-restart').addEventListener('click', handlers.onStart);
   $('btn-again').addEventListener('click', handlers.onStart);
@@ -130,11 +133,28 @@ export function createUI(handlers) {
       hideOverlays();
       el.menu.classList.remove('hidden');
       el.btnPause.classList.add('hidden');
+      el.btnUlt.classList.add('hidden');
     },
 
     showPlaying() {
       hideOverlays();
       el.btnPause.classList.remove('hidden');
+      el.btnUlt.classList.remove('hidden');
+    },
+
+    updateUlt(charge, active) {
+      const pct = Math.min(100, Math.round(charge));
+      el.btnUlt.style.setProperty('--p', `${pct}%`);
+      if (active > 0) {
+        el.btnUlt.classList.add('ready');
+        el.ultTxt.textContent = '无双!';
+      } else if (pct >= 100) {
+        el.btnUlt.classList.add('ready');
+        el.ultTxt.textContent = '大招!';
+      } else {
+        el.btnUlt.classList.remove('ready');
+        el.ultTxt.textContent = `${pct}%`;
+      }
     },
 
     showPause() {
@@ -145,6 +165,7 @@ export function createUI(handlers) {
       hideOverlays();
       el.btnPause.classList.add('hidden');
       el.revive.classList.remove('hidden');
+      el.btnUlt.classList.add('hidden');
     },
 
     showLevelUp(ids, owned, adPicksLeft = 0, adUsedThisModal = false) {
@@ -185,6 +206,7 @@ export function createUI(handlers) {
       el.poster.src = posterUrl;
       el.result.classList.remove('hidden');
       el.btnPause.classList.add('hidden');
+      el.btnUlt.classList.add('hidden');
     },
 
     flashBossBanner() {

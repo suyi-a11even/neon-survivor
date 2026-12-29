@@ -84,6 +84,39 @@ export function render(ctx, g, fx, joy, view) {
     }
   }
 
+  // 地图喜庆随机道具（大饺子回血护盾 / 吸金葫芦 / 大爆竹）
+  if (g.pickups && g.pickups.length) {
+    const PK_META = {
+      dumpling: { icon: '🥟', col: '#51cf66', label: '回血护盾' },
+      magnet: { icon: '🧲', col: '#ffd43b', label: '全图吸奶酪' },
+      bomb: { icon: '🧨', col: '#ff6b6b', label: '爆竹清屏' },
+    };
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const pk of g.pickups) {
+      if (pk.x < left || pk.x > right || pk.y < top || pk.y > bottom) continue;
+      const meta = PK_META[pk.kind] || PK_META.dumpling;
+      const pulse = 1 + Math.sin(pk.t * 6) * 0.1;
+      const bob = Math.sin(pk.t * 4) * 3;
+      ctx.save();
+      ctx.translate(pk.x, pk.y + bob);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = meta.col;
+      ctx.globalAlpha = 0.25;
+      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fffdf7';
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = '18px sans-serif';
+      ctx.fillText(meta.icon, 0, 1);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   // 奶酪（经验）
   const gems = g.gems.active;
   for (let i = 0; i < gems.length; i++) {
@@ -274,14 +307,37 @@ export function render(ctx, g, fx, joy, view) {
     const blink = p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0;
     const img = p.facing.x < -0.1 ? S.mouse.flip : S.mouse.img;
     const dw = MOUSE_SIZE * sq, dh = MOUSE_SIZE / sq;
+    // 无双大招金色霸体光环
+    if (g.ultActive > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#ffd43b';
+      ctx.lineWidth = 4;
+      ctx.globalAlpha = 0.65 + Math.sin(t * 20) * 0.25;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 30 + Math.sin(t * 16) * 3, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     ctx.globalAlpha = blink ? 0.45 : 1;
     ctx.drawImage(img, p.x - dw / 2, p.y + 18 - dh - bob + dh * 0.06, dw, dh);
     ctx.globalAlpha = 1;
-    // 血条
-    const bw = 36, bh = 6, bx = p.x - bw / 2, by = p.y + 24;
+    // 福气护盾光圈
+    if (p.shield > 0) {
+      ctx.save();
+      const sr = 26 + Math.sin(t * 5) * 1.4;
+      ctx.fillStyle = 'rgba(56, 217, 169, 0.14)';
+      ctx.strokeStyle = '#20c997';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(p.x, p.y - 2, sr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    // 血条 + 护盾条
+    const bw = 38, bh = 6, bx = p.x - bw / 2, by = p.y + 24;
     pill(ctx, bx, by, bw, bh, '#ffffff', 1.6);
     const hpK = Math.max(0, p.hp / p.maxHp);
     if (hpK > 0) pill(ctx, bx, by, Math.max(bh, bw * hpK), bh, hpK < 0.3 ? '#ff6b6b' : '#51cf66', 1.6);
+    if (p.shield > 0 && p.maxShield > 0) {
+      const shK = Math.min(1, p.shield / p.maxShield);
+      pill(ctx, bx, by - 6.5, Math.max(5, bw * shK), 5, '#20c997', 1.4);
+    }
   }
 
   fx.rings.draw(ctx);
@@ -293,18 +349,71 @@ export function render(ctx, g, fx, joy, view) {
 
   if (g.phase !== 'menu') drawHud(ctx, g, fx, view, boss);
 
-  // 浮动摇杆
-  if (joy.active && g.phase === 'playing') {
+  // 优雅的磨砂玻璃鎏金浮动摇杆（带方向光弧 + 渐变牵引线 + 松手平滑淡出）
+  const jAlpha = view.joyAlpha || 0;
+  if (jAlpha > 0.02 && g.phase === 'playing') {
+    const cx = view.joyCx, cy = view.joyCy;
+    const kx = view.joyKx, ky = view.joyKy;
+    const r = joy.radius;
+    const dx = kx - cx, dy = ky - cy;
+    const dist = Math.hypot(dx, dy);
     ctx.save();
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.strokeStyle = OUT;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(joy.cx, joy.cy, joy.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ff9f43';
-    ctx.beginPath(); ctx.arc(joy.x, joy.y, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.beginPath(); ctx.arc(joy.x - 6, joy.y - 7, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = jAlpha;
+
+    // 柔和外环底盘
+    const baseGr = ctx.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
+    baseGr.addColorStop(0, 'rgba(255, 253, 247, 0.08)');
+    baseGr.addColorStop(1, 'rgba(255, 253, 247, 0.28)');
+    ctx.fillStyle = baseGr;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+
+    // 精致双细环
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(230, 57, 70, 0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, r - 6, 0, Math.PI * 2); ctx.stroke();
+
+    // 四向极简小刻度点
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * (r - 12), cy + Math.sin(a) * (r - 12), 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 拖动时的鎏金方向弧光 + 渐变牵引线
+    if (dist > 6) {
+      const ang = Math.atan2(dy, dx);
+      ctx.strokeStyle = '#ffd43b';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy, r, ang - 0.52, ang + 0.52); ctx.stroke();
+
+      const lineGr = ctx.createLinearGradient(cx, cy, kx, ky);
+      lineGr.addColorStop(0, 'rgba(255, 212, 59, 0.15)');
+      lineGr.addColorStop(1, 'rgba(230, 57, 70, 0.6)');
+      ctx.strokeStyle = lineGr;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(kx, ky); ctx.stroke();
+    }
+
+    // 精致红金微光玻璃摇杆头
+    ctx.shadowColor = 'rgba(230, 57, 70, 0.35)';
+    ctx.shadowBlur = 10;
+    const knobGr = ctx.createRadialGradient(kx - 5, ky - 6, 2, kx, ky, 20);
+    knobGr.addColorStop(0, '#fff3bf');
+    knobGr.addColorStop(0.5, '#ff9f43');
+    knobGr.addColorStop(1, '#e63946');
+    ctx.fillStyle = knobGr;
+    ctx.beginPath(); ctx.arc(kx, ky, 19, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
     ctx.restore();
   }
 

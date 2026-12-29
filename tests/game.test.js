@@ -75,13 +75,13 @@ test('chooseSkill ignores ids not offered', () => {
   assert.equal(g.phase, 'levelup');
 });
 
-test('a boss spawns at 60s with hp 400', () => {
+test('a boss spawns at 60s with hp 320', () => {
   const g = createGame(1);
   g.time = 59.99;
   step(g, 0.05, still);
   const boss = g.enemies.find((e) => e.type === 'boss');
   assert.ok(boss);
-  assert.equal(boss.maxHp, 400);
+  assert.equal(boss.maxHp, 320);
   assert.ok(g.events.some((ev) => ev.type === 'boss'));
 });
 

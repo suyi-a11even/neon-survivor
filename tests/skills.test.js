@@ -10,9 +10,9 @@ test('xpToNext(level) = floor(4 * level^1.25)', () => {
   assert.equal(xpToNext(10), Math.floor(4 * 10 ** 1.25));
 });
 
-test('there are 12 skills including ring emitter with expected max levels', () => {
+test('there are 13 skills including ring emitter and shield with expected max levels', () => {
   const max = Object.fromEntries(SKILLS.map((s) => [s.id, s.max]));
-  assert.deepEqual(max, { ring: 5, multishot: 5, rapid: 5, power: 5, pierce: 3, orbit: 5, chain: 5, laser: 5, swift: 3, magnet: 3, regen: 3, vital: 3 });
+  assert.deepEqual(max, { ring: 5, multishot: 5, rapid: 5, power: 5, pierce: 3, orbit: 5, chain: 5, laser: 5, shield: 5, swift: 3, magnet: 3, regen: 3, vital: 3 });
 });
 
 test('rollChoices guarantees at least 2 offense skills when available', () => {

@@ -1,6 +1,6 @@
 import { createEnemy } from './enemies.js';
 
-export const BOSS = { hpPerMinute: 400, fireInterval: 3, ringCount: 12, bulletSpeed: 140, gemCount: 20 };
+export const BOSS = { hpPerMinute: 320, fireInterval: 3.2, ringCount: 10, bulletSpeed: 115, gemCount: 20 };
 
 export function createBoss(minute, x, y) {
   const b = createEnemy('boss', x, y, 0);

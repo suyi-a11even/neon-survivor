@@ -7,6 +7,7 @@ export const SKILLS = [
   { id: 'orbit', name: '旋转饼干', icon: '🍪', color: '#a0522d', max: 5, kind: 'offense', desc: '多 1 块绕身旋转的饼干' },
   { id: 'chain', name: '冬日静电', icon: '✨', color: '#7950f2', max: 5, kind: 'offense', desc: '定时放出连锁静电，等级越高跳得越多' },
   { id: 'laser', name: '彩虹冲击', icon: '🌈', color: '#e64980', max: 5, kind: 'offense', desc: '每 2.4 秒朝前方发射彩虹光束' },
+  { id: 'shield', name: '福气护盾', icon: '🛡️', color: '#0ca678', max: 5, kind: 'support', desc: '立即补充 45 点护盾并回复 40% 生命' },
   { id: 'swift', name: '溜冰鞋', icon: '⛸️', color: '#1c7ed6', max: 3, kind: 'support', desc: '移动速度 +10%' },
   { id: 'magnet', name: '灵敏鼻子', icon: '👃', color: '#2f9e44', max: 3, kind: 'support', desc: '奶酪拾取范围 +30%' },
   { id: 'regen', name: '热可可', icon: '☕', color: '#c2255c', max: 3, kind: 'support', desc: '每秒回复 0.5 生命' },
@@ -53,7 +54,12 @@ export function applySkill(p, id) {
     case 'magnet': p.magnet *= 1.3; break;
     case 'regen': p.regen += 0.5; break;
     case 'vital': p.maxHp += 20; p.hp = p.maxHp; break;
-    case 'heal': p.hp = Math.min(p.maxHp, p.hp + 30); return;
+    case 'shield':
+      p.maxShield += 35;
+      p.shield = Math.min(p.maxShield, p.shield + 45);
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.4));
+      break;
+    case 'heal': p.hp = Math.min(p.maxHp, p.hp + 30); p.shield = Math.min(p.maxShield, p.shield + 20); return;
     case 'ring': case 'orbit': case 'chain': case 'laser': break;
     default: return;
   }

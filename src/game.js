@@ -6,7 +6,7 @@ import { createEnemy, updateEnemy, separate, splitChildren } from './enemies.js'
 import { Spawner, pickEnemyType, spawnPositionAround } from './spawner.js';
 import { SpatialHash } from './collision.js';
 import { Pool } from './pool.js';
-import { newBullet, newEnemyBullet, findNearest, fireVolley, updateBullets } from './bullets.js';
+import { newBullet, newEnemyBullet, findNearest, fireVolley, fireRing, updateBullets } from './bullets.js';
 import { newGem, dropGem, updateGems, xpToNext } from './gems.js';
 import { rollChoices, applySkill } from './skills.js';
 import { createWeaponState, updateWeapons } from './weapons.js';
@@ -36,6 +36,11 @@ export function createGame(seed = (Date.now() & 0x7fffffff)) {
     bossesSpawned: 0,
     revived: false,
     adPicksLeft: AD_EXTRA_PICKS,
+    pickups: [],
+    pickupTimer: 22,
+    ultCharge: 0,
+    ultActive: 0,
+    ultTick: 0,
     events: [],
     weapons: createWeaponState(),
     view: { w: 400, h: 720 },
@@ -53,11 +58,15 @@ function hitEnemy(g, e, dmg) {
 function killEnemy(g, e, dmg = 0) {
   e.dead = true;
   g.kills++;
+  if (g.ultActive <= 0) {
+    g.ultCharge = Math.min(100, g.ultCharge + (e.type === 'boss' ? 35 : 3));
+  }
   if (e.type === 'boss') {
     for (let i = 0; i < BOSS.gemCount; i++) {
       const a = g.rng() * Math.PI * 2, d = 10 + g.rng() * 50;
       dropGem(g.gems, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, e.minute);
     }
+    g.pickups.push({ kind: 'dumpling', x: e.x, y: e.y, r: 16, t: 0 });
   } else {
     dropGem(g.gems, e.x, e.y, e.xp);
   }
@@ -114,6 +123,40 @@ export function grantExtraPick(g) {
   g.adPicksLeft--;
   g.pendingLevels++;
   return true;
+}
+
+// 主动大招：新春爆竹无双（3.5s 无敌 + 射速翻倍 + 360° 烟花瓜子齐射）
+export function triggerUlt(g) {
+  if (g.phase !== 'playing' || g.ultCharge < 100 || g.ultActive > 0) return false;
+  g.ultCharge = 0;
+  g.ultActive = 3.5;
+  g.ultTick = 0;
+  g.player.invuln = Math.max(g.player.invuln, 3.8);
+  g.enemyBullets.clear();
+  g.events.push({ type: 'ult', x: g.player.x, y: g.player.y });
+  return true;
+}
+
+const PICKUP_KINDS = ['dumpling', 'magnet', 'bomb'];
+
+function collectPickup(g, pk) {
+  const p = g.player;
+  if (pk.kind === 'dumpling') {
+    p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.4));
+    p.shield = Math.min(p.maxShield, p.shield + 25);
+    g.events.push({ type: 'pickup', kind: 'dumpling', x: pk.x, y: pk.y });
+  } else if (pk.kind === 'magnet') {
+    for (const gm of g.gems.active) gm.pulled = true;
+    g.events.push({ type: 'pickup', kind: 'magnet', x: pk.x, y: pk.y });
+  } else if (pk.kind === 'bomb') {
+    for (const e of g.enemies) {
+      if (e.dead) continue;
+      if (e.type === 'boss') hitEnemy(g, e, 160);
+      else killEnemy(g, e, e.hp);
+    }
+    g.enemyBullets.clear();
+    g.events.push({ type: 'pickup', kind: 'bomb', x: pk.x, y: pk.y });
+  }
 }
 
 export function chooseSkill(g, id) {
@@ -198,8 +241,17 @@ export function step(g, dtRaw, input) {
     return false;
   });
 
-  // 自动射击
-  p.fireTimer -= dt;
+  // 自动射击（大招期间射速翻倍 + 每 0.28s 释放 10 发 360° 金色烟花瓜子）
+  if (g.ultActive > 0) {
+    g.ultActive = Math.max(0, g.ultActive - dt);
+    g.ultTick -= dt;
+    if (g.ultTick <= 0) {
+      g.ultTick = 0.28;
+      fireRing(p, 10, g.time * 2.5, p.damage * 1.1, g.bullets, 20);
+      g.events.push({ type: 'ring', x: p.x, y: p.y });
+    }
+  }
+  p.fireTimer -= dt * (g.ultActive > 0 ? 2 : 1);
   if (p.fireTimer <= 0) {
     const target = findNearest(p.x, p.y, g.enemies, FIRE_RANGE);
     if (target) {
@@ -208,6 +260,25 @@ export function step(g, dtRaw, input) {
       g.events.push({ type: 'shoot' });
     } else {
       p.fireTimer = 0;
+    }
+  }
+
+  // 地图喜庆随机道具（大饺子回血护盾 / 吸金葫芦全屏吸奶酪 / 大爆竹清屏）
+  g.pickupTimer -= dt;
+  if (g.pickupTimer <= 0 && g.pickups.length < 3) {
+    g.pickupTimer = 24;
+    const kind = PICKUP_KINDS[Math.floor(g.rng() * PICKUP_KINDS.length)];
+    const a = g.rng() * Math.PI * 2;
+    const d = 150 + g.rng() * 140;
+    g.pickups.push({ kind, x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, r: 16, t: 0 });
+  }
+  for (let i = g.pickups.length - 1; i >= 0; i--) {
+    const pk = g.pickups[i];
+    pk.t += dt;
+    const dx = p.x - pk.x, dy = p.y - pk.y, rr = p.r + pk.r + 10;
+    if (dx * dx + dy * dy <= rr * rr) {
+      g.pickups.splice(i, 1);
+      collectPickup(g, pk);
     }
   }
 
@@ -236,6 +307,7 @@ export function step(g, dtRaw, input) {
       g.xp -= xpToNext(g.level);
       g.level++;
       g.pendingLevels++;
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.1));
     }
   }
 

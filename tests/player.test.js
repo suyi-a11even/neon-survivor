@@ -22,13 +22,13 @@ test('updatePlayer moves by speed*dt along joystick vector', () => {
   assert.equal(p.y, 0);
 });
 
-test('damagePlayer grants 0.5s invulnerability', () => {
+test('damagePlayer grants 0.75s invulnerability', () => {
   const p = createPlayer();
   assert.equal(damagePlayer(p, 10), true);
   assert.equal(p.hp, 90);
   assert.equal(damagePlayer(p, 10), false);
   assert.equal(p.hp, 90);
-  updatePlayer(p, { x: 0, y: 0 }, 0.5);
+  updatePlayer(p, { x: 0, y: 0 }, 0.75);
   assert.equal(damagePlayer(p, 10), true);
   assert.equal(p.hp, 80);
 });
