@@ -61,10 +61,10 @@ export function createUI(handlers) {
     paintHeroCanvas(el.heroMouse, stage, false);
     paintHeroCanvas(el.adCanvas, stage, true);
     el.heroTag.textContent = s2 ? '🦸 卫生间大便超人' : '🏮 墨镜锦衣金鼠';
-    el.menuTitle.textContent = s2 ? '大便超人大作战' : '锦衣鼠鼠大作战';
+    el.menuTitle.textContent = '锦衣游侠录';
     el.menuTitle.style.color = s2 ? '#1c7ed6' : '#e63946';
-    el.menuSub.textContent = s2 ? '🚽 蓝白瓷砖 · 大便超人痛扁卫浴怪 🫧' : '🏮 张灯结彩 · 环状炮口爽快割草 🏮';
-    el.btnStart.textContent = s2 ? '开始第 2 关 💩' : '开始第 1 关 🐾';
+    el.menuSub.textContent = s2 ? '🚽 第二卷 · 大便超人卫浴风云 🫧' : '🏮 第一卷 · 锦衣金鼠破喵阵 🏮';
+    el.btnStart.textContent = s2 ? '启程第二卷 💩' : '启程第一卷 🐾';
     el.bossBanner.textContent = s2 ? '👑 黄金马桶王来袭！小心泡泡 👑' : '👑 猫老大来袭！小心毛线球 👑';
   }
 

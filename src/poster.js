@@ -49,10 +49,10 @@ export function makePoster(res) {
 
   // 顶部标题（厚描边贴纸字）
   ctx.textAlign = 'center';
-  stickerText(ctx, s2 ? '大便超人大作战' : '锦衣鼠鼠大作战', W / 2, 195, 92, s2 ? '#1c7ed6' : '#e63946', 18);
+  stickerText(ctx, '锦衣游侠录', W / 2, 195, 102, s2 ? '#1c7ed6' : '#e63946', 18);
   ctx.font = `800 34px ${FONT}`;
   ctx.fillStyle = s2 ? '#1971c2' : '#b02a37';
-  ctx.fillText(s2 ? '🦸 第 2 关 · 卫生间瓷砖保卫战 🚽' : '🏮 第 1 关 · 墨镜金鼠新春割草 🏮', W / 2, 260);
+  ctx.fillText(s2 ? '🦸 第二卷 · 大便超人卫浴风云 🚽' : '🏮 第一卷 · 锦衣金鼠破喵阵 🏮', W / 2, 260);
 
   // 绘制关卡主角插画（通关戴皇冠）
   ctx.save();

@@ -119,11 +119,12 @@ html, body {
 }
 
 .title {
-  font-size: 34px; line-height: 1.1; font-weight: 900; letter-spacing: 2px;
+  font-size: 38px; line-height: 1.12; font-weight: 900; letter-spacing: 5px;
+  font-family: "STKaiti", "KaiTi", "Songti SC", "Yuanti SC", "PingFang SC", serif;
   color: #e63946;
   paint-order: stroke fill;
   -webkit-text-stroke: 5px var(--out);
-  text-shadow: 0 3px 0 var(--out);
+  text-shadow: 0 3px 0 var(--out), 0 0 12px rgba(255, 212, 59, 0.55);
 }
 .subtitle { font-size: 14px; font-weight: 700; color: #5c677d; margin-top: -4px; }
 
